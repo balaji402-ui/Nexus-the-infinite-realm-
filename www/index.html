@@ -7,6 +7,9 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="An Anime-Inspired 2D Soulslike Action RPG">
+  <meta property="og:title" content="NEXUS: The Infinite Realm">
+  <meta property="og:description" content="An Anime-Inspired 2D Soulslike Action RPG">
   <title>NEXUS: The Infinite Realm — Android 2D Action RPG</title>
   <style>
     * {
@@ -63,13 +66,59 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
       cursor: pointer;
       overflow: hidden;
     }
 
     #splash-overlay.hidden {
       display: none;
+    }
+
+    .splash-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      z-index: 1;
+      animation: splashBreath 14s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .splash-art.is-broken {
+      display: none;
+    }
+
+    @keyframes splashBreath {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.03);
+      }
+    }
+
+    .splash-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 46%, rgba(4, 6, 18, 0) 48%, rgba(3, 4, 12, 0.58) 100%),
+        linear-gradient(to top, rgba(3, 5, 14, 0.88) 0%, rgba(3, 5, 14, 0.28) 22%, rgba(3, 5, 14, 0) 44%);
+    }
+
+    .splash-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .splash-moon {
@@ -106,7 +155,7 @@
 
     .splash-emblem {
       position: relative;
-      z-index: 2;
+      z-index: 1;
       text-align: center;
       padding: 16px;
     }
@@ -138,32 +187,62 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-    .splash-tap {
+    .splash-enter-wrap {
       position: relative;
-      z-index: 2;
-      margin-top: 28px;
-      padding: 10px 28px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.6);
-      color: #38bdf8;
-      font-size: 12px;
+      z-index: 3;
+      margin-bottom: clamp(16px, 3.8vh, 34px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .splash-tap {
+      min-height: 44px;
+      padding: 11px 32px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(14, 21, 46, 0.88) 0%, rgba(7, 11, 26, 0.94) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.58);
+      box-shadow: 0 8px 28px rgba(2, 6, 23, 0.78), 0 0 18px rgba(56, 189, 248, 0.28);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.2em;
-      animation: pulseTap 1.6s ease-in-out infinite;
+      letter-spacing: 0.22em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease, border-color 160ms ease;
+      animation: pulseTap 2.2s ease-in-out infinite;
+    }
+
+    .splash-tap:hover {
+      border-color: #38bdf8;
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    .splash-tap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
     }
 
     @keyframes pulseTap {
 
       0%,
       100% {
-        opacity: 0.65;
-        transform: scale(0.98);
+        opacity: 0.86;
+        transform: scale(0.99);
       }
 
       50% {
         opacity: 1;
-        transform: scale(1.03);
+        transform: scale(1.02);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-art,
+      .splash-ring,
+      .splash-tap {
+        animation: none;
       }
     }
 
@@ -726,6 +805,14 @@
       color: #94a3b8;
     }
 
+    .stage-weather {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      margin-top: 1px;
+    }
+
     .hud-actions {
       display: flex;
       gap: 6px;
@@ -1205,6 +1292,7 @@
       <div class="hud-center">
         <div class="stage-title" id="hud-stage">MAP 01 • FLOATING SKY CITY</div>
         <div class="stage-sub" id="hud-quest">Defeat corrupted sentries &amp; reach the portal</div>
+        <div class="stage-weather" id="hud-weather">🌧️ RAINFALL</div>
       </div>
 
       <div class="hud-actions">
@@ -1277,15 +1365,23 @@
       </div>
     </div>
 
-    <!-- 1. START PHASE: NEXUS LOGO SPLASH -->
+    <!-- 1. START PHASE: NEXUS ENTER SCREEN -->
     <div id="splash-overlay">
-      <div class="splash-moon"></div>
-      <div class="splash-ring"></div>
-      <div class="splash-emblem">
-        <div class="splash-crest">✦ ❖ ✦</div>
-        <h1 class="splash-title">NEXUS</h1>
-        <div class="splash-sub">THE INFINITE REALM</div>
-        <div class="splash-tap">TAP TO ENTER NEXUS</div>
+      <div class="splash-fallback" aria-hidden="true">
+        <div class="splash-moon"></div>
+        <div class="splash-ring"></div>
+        <div class="splash-emblem">
+          <div class="splash-crest">✦ ❖ ✦</div>
+          <h1 class="splash-title">NEXUS</h1>
+          <div class="splash-sub">THE INFINITE REALM</div>
+        </div>
+      </div>
+      <img class="splash-art" src="/assets/aistudio/IMG-20261102-WA0006_c26ac7fe.jpg"
+        alt="NEXUS: The Infinite Realm" referrerpolicy="no-referrer"
+        onerror="this.classList.add('is-broken')" />
+      <div class="splash-vignette" aria-hidden="true"></div>
+      <div class="splash-enter-wrap">
+        <button type="button" class="splash-tap" id="btn-splash-enter">TAP TO ENTER</button>
       </div>
     </div>
 
@@ -1417,7 +1513,9 @@
         dash() { this.tone(420, 0.08, 'triangle', 0.07, 190); },
         plasma() { this.tone(880, 0.22, 'sawtooth', 0.12, 180); },
         mechOn() { this.tone(110, 0.45, 'sawtooth', 0.15, 330); },
-        roar() { this.tone(95, 0.45, 'sawtooth', 0.17, 42); }
+        roar() { this.tone(95, 0.45, 'sawtooth', 0.17, 42); },
+        stone() { this.tone(95, 0.24, 'triangle', 0.16, 62); },
+        disarm() { this.tone(360, 0.09, 'triangle', 0.14, 180); }
       };
 
       // ==================== CHARACTERS (From Uploaded Sheets) ====================
@@ -1479,21 +1577,63 @@
         'Spirit Realm', 'Mecha Dockyard', 'Ruined Cathedral', 'Crystal Skyway', 'Final Dimension'
       ];
 
-      const BIOMES = [
-        { skyTop: '#0c1b3a', skyBot: '#1e3a8a', ground: '#1e293b', accent: '#38bdf8', pt: 'wind' },
-        { skyTop: '#062019', skyBot: '#14532d', ground: '#1c261d', accent: '#4ade80', pt: 'petal' },
-        { skyTop: '#1f0808', skyBot: '#7c2d12', ground: '#291714', accent: '#f97316', pt: 'ember' },
-        { skyTop: '#1e1508', skyBot: '#92400e', ground: '#382613', accent: '#fbbf24', pt: 'wind' },
-        { skyTop: '#081c2e', skyBot: '#1e40af', ground: '#1e293b', accent: '#93c5fd', pt: 'snow' },
-        { skyTop: '#16082c', skyBot: '#4c1d95', ground: '#190f2b', accent: '#c084fc', pt: 'void' },
-        { skyTop: '#091521', skyBot: '#155e75', ground: '#1e293b', accent: '#22d3ee', pt: 'spark' },
-        { skyTop: '#0c1910', skyBot: '#3f6212', ground: '#1a2614', accent: '#a3e635', pt: 'spark' }
+      const ENV_THEMES = [
+        /* 00 Floating Sky City */   { skyTop: '#0a1938', skyBot: '#1d4ed8', ground: '#1e293b', accent: '#38bdf8', pt: 'wind',  skyType: 'sky_citadel',     midType: 'floating_islands', propType: 'sky_beacon',      floorType: 'marble',       plat: 0 },
+        /* 01 Ancient Ruins */       { skyTop: '#0b1e1a', skyBot: '#1b4332', ground: '#242b23', accent: '#6ee7b7', pt: 'wind',  skyType: 'sun',             midType: 'ruined_arches',    propType: 'ruin_pillar',     floorType: 'moss_stone',   plat: 1 },
+        /* 02 Forest of Giants */    { skyTop: '#041a12', skyBot: '#14532d', ground: '#1b2819', accent: '#4ade80', pt: 'petal', skyType: 'canopy',          midType: 'giant_trees',      propType: 'tree_trunk',      floorType: 'forest_earth', plat: 2 },
+        /* 03 Crystal Cavern */      { skyTop: '#080e24', skyBot: '#1e2952', ground: '#161b33', accent: '#67e8f9', pt: 'wind',  skyType: 'cavern',          midType: 'crystals',         propType: 'crystal_cluster', floorType: 'crystal_floor',plat: 3 },
+        /* 04 Volcano Core */        { skyTop: '#1c0505', skyBot: '#7c2d12', ground: '#26120e', accent: '#f97316', pt: 'ember', skyType: 'volcano_caldera', midType: 'volcano_cones',    propType: 'lava_vent',       floorType: 'magma_rock',   plat: 4 },
+        /* 05 Desert Wastes */       { skyTop: '#241406', skyBot: '#b45309', ground: '#4a2e16', accent: '#fbbf24', pt: 'wind',  skyType: 'sun',             midType: 'pyramids',         propType: 'obelisk',         floorType: 'sand',         plat: 5 },
+        /* 06 Sunken Temple */       { skyTop: '#041c2c', skyBot: '#0e4d64', ground: '#112a36', accent: '#22d3ee', pt: 'wind',  skyType: 'ocean_rays',      midType: 'sunken_temple',    propType: 'coral_pillar',    floorType: 'sunken_stone', plat: 6 },
+        /* 07 Bamboo Village */      { skyTop: '#0a2018', skyBot: '#166534', ground: '#23281d', accent: '#86efac', pt: 'petal', skyType: 'moon',            midType: 'bamboo',           propType: 'bamboo_lantern',  floorType: 'bamboo_deck',  plat: 7 },
+        /* 08 Snow Peaks */          { skyTop: '#081b33', skyBot: '#2563eb', ground: '#1e293b', accent: '#bae6fd', pt: 'snow',  skyType: 'aurora',          midType: 'snow_peaks',       propType: 'ice_spire',       floorType: 'ice',          plat: 2 },
+        /* 09 Stormy Cliffs */       { skyTop: '#060c1a', skyBot: '#1e293b', ground: '#151b26', accent: '#60a5fa', pt: 'wind',  skyType: 'storm_front',     midType: 'sea_cliffs',       propType: 'storm_pylon',     floorType: 'wet_slate',    plat: 4 },
+        /* 10 Sacred Waterfall */    { skyTop: '#07222b', skyBot: '#0284c7', ground: '#172a34', accent: '#38bdf8', pt: 'wind',  skyType: 'sky_citadel',     midType: 'waterfalls',       propType: 'water_totem',     floorType: 'wet_slate',    plat: 1 },
+        /* 11 Mystic Forest */       { skyTop: '#091526', skyBot: '#134e4a', ground: '#142622', accent: '#2dd4bf', pt: 'petal', skyType: 'canopy',          midType: 'giant_trees',      propType: 'swamp_cypress',   floorType: 'forest_earth', plat: 3 },
+        /* 12 Forgotten Castle */    { skyTop: '#100c24', skyBot: '#312e81', ground: '#1b1a2e', accent: '#a78bfa', pt: 'void',  skyType: 'moon',            midType: 'castle_towers',    propType: 'ruin_pillar',     floorType: 'marble',       plat: 5 },
+        /* 13 Lava Bridge */         { skyTop: '#260606', skyBot: '#991b1b', ground: '#29100e', accent: '#fb923c', pt: 'ember', skyType: 'volcano_caldera', midType: 'volcano_cones',    propType: 'lava_vent',       floorType: 'magma_rock',   plat: 6 },
+        /* 14 Dark Swamp */          { skyTop: '#09140d', skyBot: '#1e3a28', ground: '#141e17', accent: '#84cc16', pt: 'wind',  skyType: 'storm_front',     midType: 'giant_trees',      propType: 'swamp_cypress',   floorType: 'swamp_mud',    plat: 7 },
+        /* 15 Moonlit Lake */        { skyTop: '#050a1e', skyBot: '#1e3a8a', ground: '#121b30', accent: '#93c5fd', pt: 'wind',  skyType: 'moon',            midType: 'waterfalls',       propType: 'water_totem',     floorType: 'wet_slate',    plat: 0 },
+        /* 16 Neon Cyber City */     { skyTop: '#09051a', skyBot: '#3b0764', ground: '#111827', accent: '#f472b6', pt: 'wind',  skyType: 'cyber_grid',      midType: 'cyber_skyline',    propType: 'cyber_holo',      floorType: 'metal_deck',   plat: 2 },
+        /* 17 Sky Train Station */   { skyTop: '#0f172a', skyBot: '#1e40af', ground: '#1f2937', accent: '#38bdf8', pt: 'wind',  skyType: 'sky_citadel',     midType: 'sky_train',        propType: 'cyber_holo',      floorType: 'metal_deck',   plat: 4 },
+        /* 18 Sandstorm Ruins */     { skyTop: '#2a1605', skyBot: '#92400e', ground: '#3b2612', accent: '#f59e0b', pt: 'wind',  skyType: 'sun',             midType: 'dunes',            propType: 'obelisk',         floorType: 'sand',         plat: 1 },
+        /* 19 Giant Tree Realm */    { skyTop: '#061a0e', skyBot: '#15803d', ground: '#1c2a18', accent: '#a3e635', pt: 'petal', skyType: 'canopy',          midType: 'giant_trees',      propType: 'tree_trunk',      floorType: 'forest_earth', plat: 3 },
+        /* 20 Underground Mines */   { skyTop: '#0d0c10', skyBot: '#292524', ground: '#1c1917', accent: '#f59e0b', pt: 'wind',  skyType: 'cavern',          midType: 'mineshafts',       propType: 'steam_pipe',      floorType: 'moss_stone',   plat: 5 },
+        /* 21 Frozen Tundra */       { skyTop: '#061626', skyBot: '#1d4ed8', ground: '#1e293b', accent: '#7dd3fc', pt: 'snow',  skyType: 'aurora',          midType: 'snow_peaks',       propType: 'ice_spire',       floorType: 'ice',          plat: 6 },
+        /* 22 Celestial Arena */     { skyTop: '#16113a', skyBot: '#4338ca', ground: '#1e1b4b', accent: '#fde047', pt: 'wind',  skyType: 'sky_citadel',     midType: 'floating_islands', propType: 'sky_beacon',      floorType: 'marble',       plat: 7 },
+        /* 23 Crimson Forest */      { skyTop: '#1f0710', skyBot: '#881337', ground: '#281119', accent: '#fb7185', pt: 'petal', skyType: 'canopy',          midType: 'giant_trees',      propType: 'torii_gate',      floorType: 'forest_earth', plat: 0 },
+        /* 24 Abandoned Fort */      { skyTop: '#11161f', skyBot: '#334155', ground: '#1e242e', accent: '#94a3b8', pt: 'wind',  skyType: 'storm_front',     midType: 'castle_towers',    propType: 'ruin_pillar',     floorType: 'moss_stone',   plat: 2 },
+        /* 25 Clockwork Factory */   { skyTop: '#1a1107', skyBot: '#78350f', ground: '#261d14', accent: '#fb923c', pt: 'ember', skyType: 'volcano_caldera', midType: 'clockwork_gears',  propType: 'steam_pipe',      floorType: 'metal_deck',   plat: 4 },
+        /* 26 Toxic Wasteland */     { skyTop: '#0d1a07', skyBot: '#365314', ground: '#182412', accent: '#a3e635', pt: 'wind',  skyType: 'storm_front',     midType: 'toxic_vats',       propType: 'toxic_drum',      floorType: 'swamp_mud',    plat: 1 },
+        /* 27 Rainy Village */       { skyTop: '#091220', skyBot: '#1e3a5f', ground: '#18202c', accent: '#60a5fa', pt: 'wind',  skyType: 'storm_front',     midType: 'village_roofs',    propType: 'village_lamp',    floorType: 'wet_slate',    plat: 3 },
+        /* 28 Floating Islands */    { skyTop: '#0b2242', skyBot: '#0284c7', ground: '#1c2a3a', accent: '#7dd3fc', pt: 'wind',  skyType: 'sky_citadel',     midType: 'floating_islands', propType: 'sky_beacon',      floorType: 'moss_stone',   plat: 5 },
+        /* 29 Eclipse Temple */      { skyTop: '#12041f', skyBot: '#581c87', ground: '#1b0e29', accent: '#e879f9', pt: 'void',  skyType: 'eclipse',         midType: 'castle_towers',    propType: 'void_crystal',    floorType: 'void_obsidian',plat: 6 },
+        /* 30 Deep Ocean */          { skyTop: '#020f1c', skyBot: '#0c4a6e', ground: '#0a2233', accent: '#22d3ee', pt: 'wind',  skyType: 'ocean_rays',      midType: 'sunken_temple',    propType: 'coral_pillar',    floorType: 'sunken_stone', plat: 7 },
+        /* 31 Ghost Town */          { skyTop: '#0d1017', skyBot: '#2d3748', ground: '#1a202c', accent: '#cbd5e1', pt: 'wind',  skyType: 'moon',            midType: 'village_roofs',    propType: 'tombstone',       floorType: 'sand',         plat: 0 },
+        /* 32 Sacred Mountain */     { skyTop: '#0d1e33', skyBot: '#3b82f6', ground: '#1e293b', accent: '#93c5fd', pt: 'snow',  skyType: 'aurora',          midType: 'snow_peaks',       propType: 'torii_gate',      floorType: 'moss_stone',   plat: 2 },
+        /* 33 Canyon Bridge */       { skyTop: '#241008', skyBot: '#c2410c', ground: '#3b1f12', accent: '#fbbf24', pt: 'wind',  skyType: 'sun',             midType: 'dunes',            propType: 'obelisk',         floorType: 'bamboo_deck',  plat: 4 },
+        /* 34 Autumn Valley */       { skyTop: '#1f1008', skyBot: '#9a3412', ground: '#2d1c10', accent: '#fb923c', pt: 'petal', skyType: 'sun',             midType: 'giant_trees',      propType: 'tree_trunk',      floorType: 'forest_earth', plat: 1 },
+        /* 35 Ruined Colosseum */    { skyTop: '#1c150e', skyBot: '#713f12', ground: '#292118', accent: '#fcd34d', pt: 'wind',  skyType: 'sun',             midType: 'ruined_arches',    propType: 'ruin_pillar',     floorType: 'marble',       plat: 3 },
+        /* 36 Starfall Plains */     { skyTop: '#04081c', skyBot: '#1e1b4b', ground: '#11162b', accent: '#818cf8', pt: 'wind',  skyType: 'moon',            midType: 'dunes',            propType: 'sky_beacon',      floorType: 'forest_earth', plat: 5 },
+        /* 37 Misty Swamp */         { skyTop: '#081713', skyBot: '#115e59', ground: '#13241f', accent: '#34d399', pt: 'wind',  skyType: 'storm_front',     midType: 'giant_trees',      propType: 'swamp_cypress',   floorType: 'swamp_mud',    plat: 6 },
+        /* 38 Dragon Shrine */       { skyTop: '#24070b', skyBot: '#9f1239', ground: '#261116', accent: '#fb7185', pt: 'ember', skyType: 'volcano_caldera', midType: 'shrine_gates',     propType: 'torii_gate',      floorType: 'magma_rock',   plat: 7 },
+        /* 39 Icy Fortress */        { skyTop: '#07172b', skyBot: '#1e40af', ground: '#162438', accent: '#7dd3fc', pt: 'snow',  skyType: 'aurora',          midType: 'castle_towers',    propType: 'ice_spire',       floorType: 'ice',          plat: 0 },
+        /* 40 Hollow Dimension */    { skyTop: '#0c0518', skyBot: '#4c1d95', ground: '#160b29', accent: '#c084fc', pt: 'void',  skyType: 'eclipse',         midType: 'void_monoliths',   propType: 'void_crystal',    floorType: 'void_obsidian',plat: 2 },
+        /* 41 Celestial Gardens */   { skyTop: '#082026', skyBot: '#0d9488', ground: '#132c29', accent: '#5eead4', pt: 'petal', skyType: 'sky_citadel',     midType: 'waterfalls',       propType: 'bamboo_lantern',  floorType: 'marble',       plat: 4 },
+        /* 42 Wasteland Highway */   { skyTop: '#1c120a', skyBot: '#78350f', ground: '#261f1a', accent: '#f59e0b', pt: 'wind',  skyType: 'sun',             midType: 'toxic_vats',       propType: 'steam_pipe',      floorType: 'metal_deck',   plat: 1 },
+        /* 43 Sandstone City */      { skyTop: '#241708', skyBot: '#d97706', ground: '#4a3219', accent: '#fde047', pt: 'wind',  skyType: 'sun',             midType: 'pyramids',         propType: 'obelisk',         floorType: 'sand',         plat: 3 },
+        /* 44 Lightning Tower */     { skyTop: '#070b1c', skyBot: '#1d4ed8', ground: '#141a2e', accent: '#38bdf8', pt: 'wind',  skyType: 'storm_front',     midType: 'cyber_skyline',    propType: 'storm_pylon',     floorType: 'metal_deck',   plat: 5 },
+        /* 45 Spirit Realm */        { skyTop: '#081424', skyBot: '#312e81', ground: '#121b2e', accent: '#a5b4fc', pt: 'void',  skyType: 'moon',            midType: 'shrine_gates',     propType: 'torii_gate',      floorType: 'crystal_floor',plat: 6 },
+        /* 46 Mecha Dockyard */      { skyTop: '#0b1320', skyBot: '#334155', ground: '#17202b', accent: '#22d3ee', pt: 'wind',  skyType: 'cyber_grid',      midType: 'sky_train',        propType: 'dock_crane',      floorType: 'metal_deck',   plat: 7 },
+        /* 47 Ruined Cathedral */    { skyTop: '#120714', skyBot: '#4c0519', ground: '#1c1118', accent: '#f43f5e', pt: 'void',  skyType: 'moon',            midType: 'gothic_cathedral', propType: 'cathedral_column',floorType: 'marble',       plat: 0 },
+        /* 48 Crystal Skyway */      { skyTop: '#0a1c36', skyBot: '#0369a1', ground: '#15283d', accent: '#67e8f9', pt: 'snow',  skyType: 'aurora',          midType: 'crystals',         propType: 'crystal_cluster', floorType: 'ice',          plat: 2 },
+        /* 49 Final Dimension */     { skyTop: '#080212', skyBot: '#3b0764', ground: '#120821', accent: '#f43f5e', pt: 'void',  skyType: 'eclipse',         midType: 'void_monoliths',   propType: 'void_crystal',    floorType: 'void_obsidian',plat: 4 }
       ];
 
       const BOSS_MAP = {
-        4: { name: 'LAVAFORGED BEAST', hp: 520, color: '#ea580c', size: 1.35, type: 'lava' },
-        6: { name: 'NEELA — ABYSS SERPENT', hp: 650, color: '#0284c7', size: 1.5, type: 'serpent' },
-        8: { name: 'AGNIVRAKA — ASHEN BEHEMOTH', hp: 900, color: '#dc2626', size: 1.9, type: 'colossus' },
+        4:  { name: 'LAVAFORGED BEAST', hp: 520, color: '#ea580c', size: 1.35, type: 'lava' },
+        6:  { name: 'NEELA — ABYSS SERPENT', hp: 650, color: '#0284c7', size: 1.5, type: 'serpent' },
+        8:  { name: 'AGNIVRAKA — ASHEN BEHEMOTH', hp: 900, color: '#dc2626', size: 1.9, type: 'colossus' },
         12: { name: 'NIRL — SHADOW KNIGHT', hp: 780, color: '#7e22ce', size: 1.55, type: 'knight' },
         15: { name: 'MEOW — FELINE KING', hp: 750, color: '#eab308', size: 1.45, type: 'beast' },
         18: { name: 'AMON — SAND TITAN', hp: 850, color: '#d97706', size: 1.75, type: 'demon' },
@@ -1515,7 +1655,7 @@
       };
 
       const STAGES = MAP_NAMES.map((name, i) => {
-        const b = BIOMES[i % BIOMES.length];
+        const th = ENV_THEMES[i] || ENV_THEMES[0];
         const act = Math.floor(i / 10) + 1;
         const bossCfg = BOSS_MAP[i] || null;
         const hasMech = (i === 25 || i === 46 || i === 49);
@@ -1524,8 +1664,9 @@
           code: `MAP ${String(i + 1).padStart(2, '0')}`,
           act: `ACT ${act}`,
           name,
-          quest: bossCfg ? `Defeat ${bossCfg.name.split('—')[0].trim()}` : `Clear corrupted monsters & enter portal`,
-          skyTop: b.skyTop, skyBot: b.skyBot, ground: b.ground, accent: b.accent, particle: b.pt,
+          quest: bossCfg ? `Defeat ${bossCfg.name.split('—')[0].trim()}` : `Survive traps, solve glyphs & defeat guardians`,
+          skyTop: th.skyTop, skyBot: th.skyBot, ground: th.ground, accent: th.accent, particle: th.pt,
+          theme: th,
           hasMech, boss: bossCfg
         };
       });
@@ -1680,8 +1821,17 @@
         invuln: 0, afterimages: [], ascendTimer: 0, riftCharge: 0
       };
 
+      const GLYPHS = [
+        { sym: '☀', name: 'SUN', col: '#fbbf24' },
+        { sym: '🌙', name: 'MOON', col: '#93c5fd' },
+        { sym: '⚡', name: 'STORM', col: '#38bdf8' },
+        { sym: '🐉', name: 'DRAGON', col: '#f43f5e' }
+      ];
       let enemies = [], projectiles = [], particles = [], floatingTexts = [], slashArcs = [], shockwaves = [], relics = [], spikes = [], pendulums = [], runeSwitch = null;
-      let stageWave = 1, stageMaxWaves = 3, stageZone = 1, stageMaxZones = 5, stageRelicsFound = 0, totalRelics = 0;
+      let glyphPillars = [], clueTablet = null, vaultGate = null, pressurePlates = [], dartTraps = [], boulders = [];
+      let sawBlades = [], crumblePlatforms = [], laserVents = [], fallingBlocks = [];
+      let puzzleSolved = false, spikesSuppressed = 0, trapsDisarmed = 0;
+      let stageWave = 1, stageMaxWaves = 2, stageZone = 1, stageMaxZones = 2, stageRelicsFound = 0, totalRelics = 0;
       const rpg = { level: 1, exp: 0, expNext: 120, gold: 500, weaponLv: 1, armorLv: 1, zonesCleared: 0, questsDone: new Set() };
       try {
         const saved = JSON.parse(localStorage.getItem('nexus_rpg_v1') || 'null');
@@ -1851,23 +2001,26 @@
           { name: 'Kalisvana', hp: 120, color: '#f97316', speed: 150, dmg: 21, kind: 'wolf' },
           { name: 'Rekhakavacha', hp: 135, color: '#38bdf8', speed: 100, dmg: 22, kind: 'demon' }
         ];
-        const count = 5 + waveNum + (idx >= 20 ? 1 : 0);
+        const count = 4 + waveNum + (idx >= 20 ? 1 : 0);
         for (let i = 0; i < count; i++) {
           const t = roster[(i + idx + waveNum) % roster.length];
-          const isElite = (waveNum === 3 && i === count - 1);
-          const eHp = Math.round((t.hp + idx * 6) * 1.35 * (isElite ? 1.8 : 1));
+          const isElite = (waveNum === stageMaxWaves && i === count - 1);
+          const eHp = Math.round((t.hp + idx * 6) * 1.25 * (isElite ? 1.65 : 1));
+          const sx = Math.min(world.width - 260, 520 + i * 260);
           enemies.push({
-            x: 500 + i * 215, y: t.kind === 'bird' ? world.groundY - 135 : world.groundY - 52,
+            x: sx, y: t.kind === 'bird' ? world.groundY - 135 : world.groundY - 52,
             w: isElite ? 54 : 42, h: isElite ? 66 : 52, vx: 0, vy: 0, facing: -1,
             name: isElite ? 'ELITE ' + t.name : t.name, kind: isElite ? 'demon' : t.kind,
             hp: eHp, maxHp: eHp,
             color: isElite ? '#f43f5e' : t.color,
-            speed: Math.round(t.speed * (isElite ? 1.3 : 1.2)),
-            dmg: Math.round(t.dmg * (isElite ? 1.55 : 1.3)),
-            atkCd: 0.6 + Math.random() * 0.4, shotCd: 1.6 + Math.random(), hitFlash: 0
+            speed: Math.round(t.speed * (isElite ? 1.25 : 1.1)),
+            dmg: Math.round(t.dmg * (isElite ? 1.5 : 1.25)),
+            atkCd: 0.6 + Math.random() * 0.4, shotCd: 1.8 + Math.random(), hitFlash: 0
           });
         }
-        elQuest.textContent = `${STAGES[idx].quest} • WAVE ${waveNum}/${stageMaxWaves}`;
+        elQuest.textContent = puzzleSolved
+          ? `Temple Seal Solved • Enter Portal!`
+          : `${STAGES[idx].quest} • SEAL ${glyphPillars.filter(g => clueTablet && g.val === clueTablet.targetGlyph).length}/${glyphPillars.length || 2}`;
       }
 
       function loadStage(idx) {
@@ -1876,50 +2029,116 @@
         world.groundY = 520;
         world.width = st.boss ? 2100 : 2400;
         enemies = []; projectiles = []; particles = []; floatingTexts = []; slashArcs = []; shockwaves = [];
+        boulders = [];
         boss = null; portal = null;
 
         const ch = CHARACTERS[selectedCharIdx];
         player.maxHp = ch.hp + (rpg.level - 1) * 18 + (rpg.armorLv - 1) * 25;
         player.maxMp = ch.mp + (rpg.level - 1) * 8;
+        player.h = 64;
         player.x = 160; player.y = world.groundY - player.h;
         player.vx = 0; player.vy = 0;
         player.hp = player.maxHp; player.mp = player.maxMp;
         player.mode = 'ON_FOOT'; player.atkTimer = 0; player.invuln = 0;
 
-        world.platforms = [
-          { x: 340, y: world.groundY - 115, w: 180, h: 16 },
-          { x: 640, y: world.groundY - 190, w: 200, h: 16 },
-          { x: 1020, y: world.groundY - 125, w: 210, h: 16 },
-          { x: 1420, y: world.groundY - 175, w: 190, h: 16 }
+        const platSet = [
+          [ { x: 340, y: world.groundY - 115, w: 180, h: 16 }, { x: 640, y: world.groundY - 190, w: 200, h: 16 }, { x: 1020, y: world.groundY - 125, w: 210, h: 16 }, { x: 1420, y: world.groundY - 175, w: 190, h: 16 } ],
+          [ { x: 300, y: world.groundY - 95, w: 220, h: 16 }, { x: 600, y: world.groundY - 165, w: 160, h: 16 }, { x: 860, y: world.groundY - 220, w: 170, h: 16 }, { x: 1180, y: world.groundY - 140, w: 230, h: 16 }, { x: 1500, y: world.groundY - 195, w: 170, h: 16 } ],
+          [ { x: 380, y: world.groundY - 140, w: 170, h: 16 }, { x: 680, y: world.groundY - 110, w: 230, h: 16 }, { x: 1040, y: world.groundY - 195, w: 190, h: 16 }, { x: 1360, y: world.groundY - 135, w: 220, h: 16 } ],
+          [ { x: 320, y: world.groundY - 120, w: 160, h: 16 }, { x: 560, y: world.groundY - 205, w: 180, h: 16 }, { x: 920, y: world.groundY - 145, w: 200, h: 16 }, { x: 1240, y: world.groundY - 210, w: 180, h: 16 }, { x: 1520, y: world.groundY - 125, w: 180, h: 16 } ],
+          [ { x: 360, y: world.groundY - 130, w: 210, h: 16 }, { x: 740, y: world.groundY - 185, w: 250, h: 16 }, { x: 1160, y: world.groundY - 130, w: 210, h: 16 }, { x: 1490, y: world.groundY - 180, w: 190, h: 16 } ],
+          [ { x: 290, y: world.groundY - 105, w: 190, h: 16 }, { x: 580, y: world.groundY - 165, w: 210, h: 16 }, { x: 910, y: world.groundY - 105, w: 190, h: 16 }, { x: 1210, y: world.groundY - 175, w: 220, h: 16 }, { x: 1540, y: world.groundY - 115, w: 170, h: 16 } ],
+          [ { x: 400, y: world.groundY - 150, w: 220, h: 16 }, { x: 760, y: world.groundY - 220, w: 180, h: 16 }, { x: 1060, y: world.groundY - 150, w: 220, h: 16 }, { x: 1410, y: world.groundY - 205, w: 200, h: 16 } ],
+          [ { x: 330, y: world.groundY - 110, w: 170, h: 16 }, { x: 610, y: world.groundY - 175, w: 190, h: 16 }, { x: 940, y: world.groundY - 140, w: 180, h: 16 }, { x: 1230, y: world.groundY - 195, w: 200, h: 16 }, { x: 1520, y: world.groundY - 150, w: 180, h: 16 } ]
         ];
+        const layoutIdx = (st.theme && typeof st.theme.plat === 'number') ? st.theme.plat : (idx % platSet.length);
+        const shiftX = ((idx * 37) % 60) - 30;
+        world.platforms = platSet[layoutIdx].map(p => ({ x: p.x + shiftX, y: p.y, w: p.w, h: p.h }));
+        if (!st.boss) {
+          world.platforms.push({ x: 1995, y: world.groundY - 102, w: 145, h: 16 });
+        }
 
         mech.active = st.hasMech;
         mech.x = 420; mech.y = world.groundY - 148;
         mech.hp = mech.maxHp; mech.energy = mech.maxEnergy; mech.facing = 1;
 
-        relics = [
-          { x: 420, y: world.groundY - 150, collected: false, locked: false },
-          { x: 1120, y: world.groundY - 165, collected: false, locked: false },
-          { x: 1510, y: world.groundY - 215, collected: false, locked: !st.boss }
-        ];
-        spikes = st.boss ? [] : [
-          { x: 560, w: 68, phase: 0 },
-          { x: 930, w: 74, phase: 1.5 },
-          { x: 1320, w: 74, phase: 3.0 }
-        ];
-        pendulums = st.boss ? [] : [
-          { x: 740, y: world.groundY - 290, len: 155, speed: 2.3, phase: 0 },
-          { x: 1470, y: world.groundY - 300, len: 165, speed: 2.6, phase: 1.2 }
-        ];
-        runeSwitch = st.boss ? null : { x: 860, y: world.groundY - 34, activated: false };
-        stageRelicsFound = 0;
-        document.getElementById('qt-side').textContent = `Collect Relics (0/3) • Total ${totalRelics}`;
+        puzzleSolved = !!st.boss;
+        spikesSuppressed = 0;
+
+        const targetGlyph = (idx * 3 + 1) % 4;
+        const speedScale = 1 + Math.min(0.32, idx * 0.0065);
 
         if (!st.boss) {
-          stageZone = 1; stageMaxZones = 5; stageWave = 1; stageMaxWaves = 3;
-          spawnWave(idx, 1);
-          portal = { x: world.width - 170, y: world.groundY - 110, r: 46, active: false };
+          clueTablet = { x: 265, y: world.groundY - 54, targetGlyph };
+          glyphPillars = [
+            { x: 800, y: world.groundY - 68, val: (targetGlyph + 1) % 4 },
+            { x: 1450, y: world.groundY - 68, val: (targetGlyph + 2) % 4 }
+          ];
+          vaultGate = { x: 1790, y: world.groundY - 115, w: 42, h: 115, open: false, openAnim: 0 };
+
+          pressurePlates = [
+            { x: 345, w: 46, pressed: false, timer: 0 }
+          ];
+          if (idx >= 3) pressurePlates.push({ x: 1095, w: 46, pressed: false, timer: 0 });
+
+          dartTraps = [
+            { x: 1360, y: world.groundY - 32, dir: -1, timer: 1.5, interval: 2.6, disarmed: false }
+          ];
+          if (idx >= 6) dartTraps.push({ x: 1748, y: world.groundY - 36, dir: -1, timer: 2.0, interval: 2.8, disarmed: false });
+
+          sawBlades = [];
+          if (idx >= 1) sawBlades.push({ x: 590, y: world.groundY - 20, minX: 540, maxX: 650, vx: 95 * speedScale, r: 20, rot: 0 });
+          if (idx >= 8) sawBlades.push({ x: 1675, y: world.groundY - 20, minX: 1635, maxX: 1715, vx: -110 * speedScale, r: 20, rot: 0 });
+
+          crumblePlatforms = [
+            { x: 415, y: world.groundY - 92, w: 96, h: 14, state: 'SOLID', timer: 0 }
+          ];
+          if (idx >= 6) crumblePlatforms.push({ x: 1160, y: world.groundY - 94, w: 96, h: 14, state: 'SOLID', timer: 0 });
+
+          laserVents = [];
+          if (idx >= 4) laserVents.push({ x: 1035, w: 22, h: 88, timer: (idx % 3) * 0.45, period: 3.2, active: false, warn: false });
+          if (idx >= 14) laserVents.push({ x: 1510, w: 22, h: 88, timer: 1.6, period: 3.2, active: false, warn: false });
+
+          fallingBlocks = [];
+          if (idx >= 2) fallingBlocks.push({ x: 685, y: world.groundY - 255, startY: world.groundY - 255, w: 40, h: 40, vy: 0, state: 'IDLE', timer: 0 });
+          if (idx >= 12) fallingBlocks.push({ x: 1275, y: world.groundY - 255, startY: world.groundY - 255, w: 40, h: 40, vy: 0, state: 'IDLE', timer: 0 });
         } else {
+          clueTablet = null; glyphPillars = []; vaultGate = null; pressurePlates = []; dartTraps = [];
+          sawBlades = []; crumblePlatforms = []; laserVents = []; fallingBlocks = [];
+        }
+
+        relics = st.boss ? [
+          { x: 420, y: world.groundY - 150, collected: false, locked: false, isIdol: false },
+          { x: 1120, y: world.groundY - 165, collected: false, locked: false, isIdol: false },
+          { x: 1510, y: world.groundY - 215, collected: false, locked: false, isIdol: true }
+        ] : [
+          { x: 460, y: world.groundY - 145, collected: false, locked: false, isIdol: false },
+          { x: 1190, y: world.groundY - 160, collected: false, locked: false, isIdol: false },
+          { x: 1895, y: world.groundY - 46, collected: false, locked: true, isIdol: true }
+        ];
+        spikes = st.boss ? [] : [
+          { x: 430, w: 62, phase: 0 }
+        ];
+        if (!st.boss && idx >= 3) spikes.push({ x: 1175, w: 64, phase: 1.2 });
+
+        pendulums = st.boss ? [] : [
+          { x: 975, y: world.groundY - 245, len: 165, speed: 1.95 * speedScale, phase: 0 }
+        ];
+        if (!st.boss && idx >= 5) pendulums.push({ x: 1580, y: world.groundY - 245, len: 165, speed: 2.15 * speedScale, phase: 1.5 });
+
+        runeSwitch = st.boss ? null : { x: 875, y: world.groundY - 34, activated: false };
+        stageRelicsFound = 0;
+        const gTarget = GLYPHS[targetGlyph];
+        document.getElementById('qt-side').textContent = st.boss
+          ? `Collect Relics (0/3) • Total ${totalRelics}`
+          : `Seal Code: ${gTarget.sym} ${gTarget.name} • Relics (0/3)`;
+
+        if (!st.boss) {
+          stageZone = 1; stageMaxZones = 2; stageWave = 1; stageMaxWaves = 2;
+          portal = { x: world.width - 170, y: world.groundY - 110, r: 46, active: false };
+          spawnWave(idx, 1);
+        } else {
+          stageZone = 1; stageMaxZones = 1;
           const b = st.boss;
           boss = {
             name: b.name, type: b.type,
@@ -1938,12 +2157,13 @@
         for (let i = 0; i < 45; i++) {
           world.ambient.push({ x: Math.random() * world.width, y: Math.random() * world.groundY, s: 1.5 + Math.random() * 3, sp: 25 + Math.random() * 60 });
         }
+        weatherSystem.initForStage(st);
 
         elStageTitle.textContent = `${st.code} • ${st.name.toUpperCase()}`;
         elQuest.textContent = st.quest;
-        document.getElementById('qt-main').textContent = `${st.name}: ${st.quest}`;
+        document.getElementById('qt-main').textContent = st.boss ? `${st.name}: ${st.quest}` : `${st.name}: Survive Traps & Solve ${gTarget.sym} Seal`;
         updateHud();
-        showBanner(`${st.code} • ${st.name.toUpperCase()}`, `${st.act} • ${st.quest}`);
+        showBanner(`${st.code} • ${st.name.toUpperCase()}`, st.boss ? `${st.act} • ${st.quest}` : `OBSTACLE GAUNTLET • ALIGN ${gTarget.sym} ${gTarget.name} GLYPHS`);
         if (CUTSCENES[idx]) {
           playCutscene(CUTSCENES[idx]);
         } else if (STORY_INTRO[idx]) {
@@ -2194,6 +2414,11 @@
         }
       }
 
+      function damageTrap(dmg) {
+        const finalDmg = player.mode === 'MECH_COMBAT' ? Math.max(1, Math.round(dmg * 0.5)) : dmg;
+        damagePlayer(finalDmg);
+      }
+
       function toggleMech() {
         if (!mech.active) return;
         if (player.mode === 'ON_FOOT') {
@@ -2287,7 +2512,12 @@
           world.transAlpha = Math.max(0, world.transAlpha - dt * 1.2);
           if (world.transAlpha <= 0) world.transState = 'IDLE';
         }
-        if (world.paused) return;
+        if (world.paused) {
+          if (elHome.classList.contains('hidden') && elSplash.classList.contains('hidden') && elCutscene.classList.contains('hidden')) {
+            weatherSystem.update(dt, 0, false);
+          }
+          return;
+        }
 
         if (world.hitStop > 0) { world.hitStop -= dt; return; }
         aiBrain.decay(dt);
@@ -2303,6 +2533,7 @@
         player.ascendTimer = Math.max(0, player.ascendTimer - dt);
         player.invuln = Math.max(0, player.invuln - dt);
         player.dashCd = Math.max(0, player.dashCd - dt);
+        spikesSuppressed = Math.max(0, spikesSuppressed - dt);
         player.mp = Math.min(player.maxMp, player.mp + dt * 4);
         if (mech.active) mech.energy = Math.min(mech.maxEnergy, mech.energy + dt * 5.5);
 
@@ -2317,7 +2548,50 @@
           if (mech.stateTimer <= 0) player.mode = 'MECH_COMBAT';
         } else if (player.mode === 'EXITING_MECH') { mech.stateTimer -= dt; if (mech.stateTimer <= 0) player.mode = 'ON_FOOT'; }
 
-        if (justPressed.mech) { if (mech.active && (player.mode === 'MECH_COMBAT' || Math.abs((player.x + player.w / 2) - (mech.x + 50)) < 150)) toggleMech(); else performAttack('skill'); }
+        // Context-sensitive F button: Mech > Glyph Pillar > Dart Trap Disarm > Rune Switch > Skill
+        const pxCenter = player.x + player.w / 2;
+        const nearGlyph = !puzzleSolved ? glyphPillars.find(gp => Math.abs(pxCenter - gp.x) < 62 && Math.abs((player.y + player.h) - world.groundY) < 75) : null;
+        const nearTrap = dartTraps.find(dtp => !dtp.disarmed && Math.abs(pxCenter - dtp.x) < 60);
+        const nearRune = runeSwitch && !runeSwitch.activated && Math.abs(pxCenter - runeSwitch.x) < 58;
+
+        if (justPressed.mech) {
+          if (mech.active && (player.mode === 'MECH_COMBAT' || Math.abs(pxCenter - (mech.x + 50)) < 150)) {
+            toggleMech();
+          } else if (nearGlyph) {
+            nearGlyph.val = (nearGlyph.val + 1) % 4;
+            AudioSys.stone();
+            spawnParticles(nearGlyph.x, nearGlyph.y, GLYPHS[nearGlyph.val].col, 12, 160);
+            addFloatText(nearGlyph.x, nearGlyph.y - 42, `${GLYPHS[nearGlyph.val].sym} ${GLYPHS[nearGlyph.val].name}`, GLYPHS[nearGlyph.val].col);
+            const matched = glyphPillars.filter(g => clueTablet && g.val === clueTablet.targetGlyph).length;
+            if (clueTablet && matched === glyphPillars.length) {
+              puzzleSolved = true;
+              if (vaultGate) vaultGate.open = true;
+              relics.forEach(r => r.locked = false);
+              if (portal) portal.active = true;
+              world.shake = 9;
+              AudioSys.mechOn();
+              showBanner('TEMPLE SEAL UNLOCKED!', 'VAULT OPEN • GOLDEN IDOL & PORTAL READY');
+              spawnShockwave(vaultGate ? vaultGate.x : nearGlyph.x, world.groundY - 50, 140, '#fbbf24', '#38bdf8', 0.45);
+            } else {
+              elQuest.textContent = `${STAGES[world.stageIdx].quest} • SEAL ${matched}/${glyphPillars.length}`;
+            }
+          } else if (nearTrap) {
+            nearTrap.disarmed = true;
+            trapsDisarmed++;
+            AudioSys.disarm();
+            gainRewards(30, 40);
+            spawnParticles(nearTrap.x, nearTrap.y, '#4ade80', 14, 180);
+            addFloatText(nearTrap.x, nearTrap.y - 20, 'TRAP DISARMED! +30 EXP', '#4ade80');
+          } else if (nearRune) {
+            runeSwitch.activated = true;
+            relics.forEach(r => r.locked = false);
+            AudioSys.mechOn();
+            showBanner('ANCIENT SEAL UNLOCKED', 'TOMB RELIC #3 UNSEALED!');
+            spawnParticles(runeSwitch.x, runeSwitch.y, '#38bdf8', 18, 220);
+          } else {
+            performAttack('skill');
+          }
+        }
         if (justPressed.attack) performAttack('light');
         if (justPressed.heavy) performAttack('heavy');
         if (justPressed.skill) performAttack('skill');
@@ -2358,6 +2632,10 @@
           player.vy += 1450 * dt;
           const prevY = player.y + player.h;
           player.x = Math.max(20, Math.min(world.width - player.w - 20, player.x + player.vx * dt));
+          if (vaultGate && !vaultGate.open && player.x + player.w > vaultGate.x && player.x < vaultGate.x + vaultGate.w) {
+            player.x = vaultGate.x - player.w;
+            player.vx = 0;
+          }
           player.y += player.vy * dt;
           player.onGround = false;
           if (player.vy >= 0) {
@@ -2366,49 +2644,86 @@
                 player.y = p.y - player.h; player.vy = 0; player.onGround = true; player.jumpsLeft = 2;
               }
             }
+            for (const cp of crumblePlatforms) {
+              if (cp.state !== 'BROKEN' && player.x + player.w > cp.x && player.x < cp.x + cp.w && prevY <= cp.y + 8 && player.y + player.h >= cp.y) {
+                player.y = cp.y - player.h; player.vy = 0; player.onGround = true; player.jumpsLeft = 2;
+                if (cp.state === 'SOLID') {
+                  cp.state = 'SHAKING';
+                  cp.timer = 0.95;
+                  AudioSys.stone();
+                }
+              }
+            }
           }
           if (player.y + player.h >= world.groundY) {
             player.y = world.groundY - player.h; player.vy = 0; player.onGround = true; player.jumpsLeft = 2;
           }
         }
 
+        if (vaultGate && vaultGate.open && vaultGate.openAnim < 1) {
+          vaultGate.openAnim = Math.min(1, vaultGate.openAnim + dt * 2.2);
+        }
+
+        // Crumbling Stone Bridges
+        crumblePlatforms.forEach(cp => {
+          if (cp.state === 'SHAKING') {
+            cp.timer -= dt;
+            if (Math.random() < 0.35) {
+              particles.push({ x: cp.x + Math.random() * cp.w, y: cp.y + cp.h, vx: (Math.random() - 0.5) * 40, vy: 20, life: 0.3, maxLife: 0.3, color: '#94a3b8', size: 3 });
+            }
+            if (cp.timer <= 0) {
+              cp.state = 'BROKEN';
+              cp.timer = 2.6;
+              spawnParticles(cp.x + cp.w / 2, cp.y + 6, '#64748b', 12, 160);
+            }
+          } else if (cp.state === 'BROKEN') {
+            cp.timer -= dt;
+            if (cp.timer <= 0) cp.state = 'SOLID';
+          }
+        });
+
         const targetX = player.mode === 'MECH_COMBAT' ? mech.x + 50 : player.x + player.w / 2;
         const targetBox = player.mode === 'MECH_COMBAT' ? { x: mech.x + 15, y: mech.y + 10, w: 76, h: 138 } : player;
-
         const predX = targetX + player.vx * 0.28;
         const targetY = player.mode === 'MECH_COMBAT' ? mech.y + 60 : player.y + player.h / 2;
+
         for (let i = enemies.length - 1; i >= 0; i--) {
           const e = enemies[i];
           e.hitFlash = Math.max(0, e.hitFlash - dt); e.atkCd -= dt; e.shotCd -= dt;
           e.evadeCd = Math.max(0, (e.evadeCd || 0) - dt);
           e.atkAnim = Math.max(0, (e.atkAnim || 0) - dt);
           e.riftMarked = Math.max(0, (e.riftMarked || 0) - dt);
-          const flankOffset = (i % 2 === 0 ? 1 : -1) * 46;
-          const dx = (predX + flankOffset) - (e.x + e.w / 2);
-
-          // Evasive backstep if player spams melee attacks nearby
-          if (aiBrain.spamCount >= 3 && Math.abs(targetX - (e.x + e.w / 2)) < 110 && e.evadeCd <= 0) {
+          const eCx = e.x + e.w / 2;
+          const flankOffset = (i % 2 === 0 ? 1 : -1) * 48;
+          const dx = (predX + flankOffset) - eCx;
+          const absDist = Math.abs(targetX - eCx);
+          if (aiBrain.spamCount >= 3 && absDist < 110 && e.evadeCd <= 0) {
             e.evadeCd = 2.2;
             e.vx = (targetX > e.x ? -1 : 1) * 340;
-            addFloatText(e.x + e.w / 2, e.y - 14, 'DODGE!', '#38bdf8');
-          } else if (Math.abs(dx) < 660 && Math.abs(dx) > 36) {
+            addFloatText(eCx, e.y - 14, 'DODGE!', '#38bdf8');
+          } else if (absDist < 680 && Math.abs(dx) > 36) {
             e.facing = dx > 0 ? 1 : -1;
             e.vx += (e.facing * e.speed - e.vx) * dt * 7;
-          } else e.vx *= 0.85;
-
-          e.x = Math.max(20, Math.min(world.width - e.w - 20, e.x + e.vx * dt));
-          if (rectsOverlap(e, targetBox) && e.atkCd <= 0) { e.atkCd = 0.78; e.atkAnim = 0.25; damagePlayer(e.dmg); }
-
-          // Predictive lead shot (angles upward if player is airborne / jumping often)
-          if (e.shotCd <= 0 && Math.abs(targetX - (e.x + e.w / 2)) > 120 && Math.abs(targetX - (e.x + e.w / 2)) < 520) {
-            e.shotCd = 2.1 + Math.random() * 0.7;
-            const aimDx = predX - (e.x + e.w / 2);
+          } else {
+            e.vx *= 0.85;
+          }
+          if (e.shotCd <= 0 && absDist > 120 && absDist < 540) {
+            e.shotCd = 2.0 + Math.random() * 0.7;
+            const aimDx = predX - eCx;
             const aimDy = (targetY + player.vy * 0.16) - (e.y + 22);
             const len = Math.hypot(aimDx, aimDy) || 1;
             const eShape = e.kind === 'redcap' ? 'arrow' : (e.kind === 'demon' ? 'wave' : 'spell');
-            projectiles.push({ fromPlayer: false, shape: eShape, x: e.x + e.w / 2, y: e.y + 22, vx: (aimDx / len) * 350, vy: (aimDy / len) * 350, r: 9, dmg: Math.round(e.dmg * 0.85), color: e.color, life: 1.9 });
+            projectiles.push({ fromPlayer: false, shape: eShape, x: eCx, y: e.y + 22, vx: (aimDx / len) * 350, vy: (aimDy / len) * 350, r: 9, dmg: Math.round(e.dmg * 0.85), color: e.color, life: 1.9 });
           }
-          if (e.hp <= 0) { spawnParticles(e.x + e.w / 2, e.y + e.h / 2, e.color, 16); gainRewards(22 + world.stageIdx * 3, 35 + world.stageIdx * 5); enemies.splice(i, 1); }
+          e.x = Math.max(20, Math.min(world.width - e.w - 20, e.x + e.vx * dt));
+          if (rectsOverlap(e, targetBox) && e.atkCd <= 0) {
+            e.atkCd = 0.78; e.atkAnim = 0.25; damagePlayer(e.dmg);
+          }
+          if (e.hp <= 0) {
+            spawnParticles(eCx, e.y + e.h / 2, e.color, 16);
+            gainRewards(22 + world.stageIdx * 3, 35 + world.stageIdx * 5);
+            enemies.splice(i, 1);
+          }
         }
 
         // Ancient Rune Switch (Tomb Raider puzzle to unseal Relic #3)
@@ -2420,27 +2735,126 @@
           spawnParticles(runeSwitch.x, runeSwitch.y, '#38bdf8', 18, 220);
         }
 
-        // Retracting Floor Spikes (Prince of Persia timing trap)
+        // Pressure Plates (Temporarily disarm floor spikes!)
+        pressurePlates.forEach(pp => {
+          const hit = rectsOverlap(targetBox, { x: pp.x, y: world.groundY - 12, w: pp.w, h: 12 });
+          if (hit && !pp.pressed) {
+            pp.pressed = true;
+            pp.timer = 4.5;
+            spikesSuppressed = Math.max(spikesSuppressed, 4.5);
+            AudioSys.stone();
+            addFloatText(pp.x + pp.w / 2, world.groundY - 28, 'SPIKES SUPPRESSED!', '#38bdf8');
+          }
+          if (pp.timer > 0) {
+            pp.timer -= dt;
+            if (pp.timer <= 0) pp.pressed = false;
+          }
+        });
+
+        // Wall Dart Traps (Jump/dash past darts, or disarm with F)
+        dartTraps.forEach(dtp => {
+          if (dtp.disarmed) return;
+          dtp.timer -= dt;
+          if (dtp.timer <= 0) {
+            dtp.timer = dtp.interval;
+            if (Math.abs(targetX - dtp.x) < 620) {
+              projectiles.push({
+                fromPlayer: false, isTrap: true, shape: 'arrow', x: dtp.x + dtp.dir * 12, y: dtp.y,
+                vx: dtp.dir * 380, vy: 0, r: 6, dmg: 10, color: '#a3e635', life: 1.05
+              });
+            }
+          }
+        });
+
+        // Patrolling Saw Blades
+        sawBlades.forEach(sb => {
+          sb.x += sb.vx * dt;
+          sb.rot += (sb.vx / sb.r) * dt * 1.4;
+          if (sb.x <= sb.minX) { sb.x = sb.minX; sb.vx = Math.abs(sb.vx); }
+          else if (sb.x >= sb.maxX) { sb.x = sb.maxX; sb.vx = -Math.abs(sb.vx); }
+          if (rectsOverlap(targetBox, { x: sb.x - sb.r * 0.68, y: sb.y - sb.r * 0.68, w: sb.r * 1.36, h: sb.r * 1.36 })) {
+            damageTrap(14);
+          }
+        });
+
+        // Rhythmic Flame / Laser Vents
+        laserVents.forEach(lv => {
+          lv.timer = (lv.timer + dt) % lv.period;
+          const phase = lv.timer / lv.period;
+          lv.warn = phase >= 0.48 && phase < 0.72;
+          lv.active = phase >= 0.72;
+          if (lv.active && rectsOverlap(targetBox, { x: lv.x + 2, y: world.groundY - lv.h, w: lv.w - 4, h: lv.h })) {
+            damageTrap(15);
+          }
+        });
+
+        // Falling Ceiling Stone Blocks
+        fallingBlocks.forEach(fb => {
+          if (fb.state === 'IDLE') {
+            if (Math.abs(targetX - (fb.x + fb.w / 2)) < 78) {
+              fb.state = 'SHAKING';
+              fb.timer = 0.75;
+              AudioSys.stone();
+            }
+          } else if (fb.state === 'SHAKING') {
+            fb.timer -= dt;
+            if (fb.timer <= 0) { fb.state = 'FALLING'; fb.vy = 0; }
+          } else if (fb.state === 'FALLING') {
+            fb.vy += 1350 * dt;
+            fb.y += fb.vy * dt;
+            if (rectsOverlap(targetBox, fb)) damageTrap(18);
+            if (fb.y + fb.h >= world.groundY) {
+              fb.y = world.groundY - fb.h;
+              fb.state = 'RESTING';
+              fb.timer = 1.4;
+              world.shake = Math.max(world.shake, 4);
+              spawnParticles(fb.x + fb.w / 2, world.groundY - 4, '#94a3b8', 10, 180);
+            }
+          } else if (fb.state === 'RESTING') {
+            fb.timer -= dt;
+            if (fb.timer <= 0) fb.state = 'RISING';
+          } else if (fb.state === 'RISING') {
+            fb.y -= 130 * dt;
+            if (fb.y <= fb.startY) { fb.y = fb.startY; fb.state = 'IDLE'; }
+          }
+        });
+
+        // Retracting Floor Spikes
         const nowT = performance.now() * 0.001;
         spikes.forEach(sp => {
-          const cycle = Math.sin(nowT * 2.2 + sp.phase);
-          sp.up = cycle > 0.25;
-          if (sp.up && rectsOverlap(targetBox, { x: sp.x + 4, y: world.groundY - 24, w: sp.w - 8, h: 24 })) {
-            damagePlayer(20);
+          const cycle = Math.sin(nowT * 2.0 + sp.phase);
+          sp.up = spikesSuppressed <= 0 && cycle > 0.3;
+          if (sp.up && rectsOverlap(targetBox, { x: sp.x + 5, y: world.groundY - 22, w: sp.w - 10, h: 22 })) {
+            damageTrap(12);
           }
         });
 
         // Swinging Pendulum Blades
         pendulums.forEach(pd => {
-          const ang = Math.sin(nowT * pd.speed + pd.phase) * 0.95;
+          const ang = Math.sin(nowT * pd.speed + pd.phase) * 0.90;
           pd.bx = pd.x + Math.sin(ang) * pd.len;
           pd.by = pd.y + Math.cos(ang) * pd.len;
-          if (rectsOverlap(targetBox, { x: pd.bx - 20, y: pd.by - 20, w: 40, h: 40 })) {
-            damagePlayer(26);
+          if (rectsOverlap(targetBox, { x: pd.bx - 18, y: pd.by - 18, w: 36, h: 36 })) {
+            damageTrap(16);
           }
         });
 
-        // Collectible Relics (Side Quest)
+        // Indiana Jones Rolling Boulders! (Jump onto escape platform or outrun to portal)
+        for (let i = boulders.length - 1; i >= 0; i--) {
+          const b = boulders[i];
+          b.x += b.vx * dt;
+          b.rot += (b.vx / b.r) * dt;
+          if (Math.random() < 0.45) {
+            particles.push({ x: b.x - b.r * 0.5, y: world.groundY - 4, vx: -60 - Math.random() * 60, vy: -30 - Math.random() * 50, life: 0.3, maxLife: 0.3, color: '#94a3b8', size: 4 });
+          }
+          if (Math.abs(targetX - b.x) < 420) world.shake = Math.max(world.shake, 3.2);
+          if (rectsOverlap(targetBox, { x: b.x - b.r * 0.74, y: b.y - b.r * 0.74, w: b.r * 1.48, h: b.r * 1.48 })) {
+            damageTrap(22);
+          }
+          if (b.x > world.width + 120 || b.x < -120) boulders.splice(i, 1);
+        }
+
+        // Collectible Relics (Side Quest + Golden Idol Boulder Trigger!)
         relics.forEach(r => {
           if (!r.collected && !r.locked && rectsOverlap(targetBox, { x: r.x - 14, y: r.y - 14, w: 28, h: 28 })) {
             r.collected = true;
@@ -2449,27 +2863,45 @@
             player.mp = Math.min(player.maxMp, player.mp + 30);
             AudioSys.jump();
             spawnParticles(r.x, r.y, '#fbbf24', 14);
-            addFloatText(r.x, r.y - 10, '+RELIC! HP/MP UP', '#fbbf24');
-            document.getElementById('qt-side').textContent = `Collect Relics (${stageRelicsFound}/3) • Total ${totalRelics}`;
+            addFloatText(r.x, r.y - 10, r.isIdol ? '+GOLDEN IDOL! ESCAPE!' : '+RELIC! HP/MP UP', '#fbbf24');
+            if (r.isIdol && !boss) {
+              boulders.push({ x: Math.max(80, r.x - 420), y: world.groundY - 38, r: 38, vx: 270, rot: 0 });
+              AudioSys.roar();
+              world.shake = 11;
+              showBanner('BOULDER TRAP TRIGGERED!', 'JUMP OR OUTRUN THE BOULDER TO THE PORTAL!');
+            }
+            const gCode = clueTablet ? GLYPHS[clueTablet.targetGlyph] : null;
+            document.getElementById('qt-side').textContent = gCode
+              ? `Seal: ${gCode.sym} ${gCode.name} • Relics (${stageRelicsFound}/3)`
+              : `Collect Relics (${stageRelicsFound}/3) • Total ${totalRelics}`;
           }
         });
 
-        // Multi-Zone (5 Zones/Map) & Multi-Wave (3 Waves/Zone) Progression
-        if (portal && enemies.length === 0) {
-          if (stageWave < stageMaxWaves) {
-            stageWave++;
-            player.hp = Math.min(player.maxHp, player.hp + 45);
-            showBanner(`ZONE ${stageZone}/${stageMaxZones} • WAVE ${stageWave}/${stageMaxWaves}`, stageWave === 3 ? 'ELITE GUARDIAN APPROACHING!' : 'CORRUPTED REINFORCEMENTS');
-            spawnWave(world.stageIdx, stageWave);
-          } else if (stageZone < stageMaxZones) {
-            stageZone++; stageWave = 1; rpg.zonesCleared++; saveRpg();
-            player.hp = Math.min(player.maxHp, player.hp + 80);
-            player.mp = Math.min(player.maxMp, player.mp + 40);
-            showBanner(`ENTERING ZONE ${stageZone} OF ${stageMaxZones}`, stageZone === 5 ? 'FINAL REGION GUARDIAN AHEAD!' : 'DEEPENING INTO REGION');
-            spawnWave(world.stageIdx, 1);
-          } else {
+        // Dual Progression: Solve Temple Seal Puzzle OR Clear Guardian Waves to open Portal!
+        if (portal) {
+          if (puzzleSolved) {
             portal.active = true;
-            if (Math.abs(targetX - portal.x) < 55) { rpg.zonesCleared++; gainRewards(120, 200); unlockNextMap(world.stageIdx); transitionToStage(world.stageIdx + 1); }
+          } else if (enemies.length === 0) {
+            if (stageWave < stageMaxWaves) {
+              stageWave++;
+              player.hp = Math.min(player.maxHp, player.hp + 45);
+              showBanner(`ZONE ${stageZone}/${stageMaxZones} • WAVE ${stageWave}/${stageMaxWaves}`, stageWave === stageMaxWaves ? 'ELITE GUARDIAN APPROACHING!' : 'CORRUPTED REINFORCEMENTS');
+              spawnWave(world.stageIdx, stageWave);
+            } else if (stageZone < stageMaxZones) {
+              stageZone++; stageWave = 1; rpg.zonesCleared++; saveRpg();
+              player.hp = Math.min(player.maxHp, player.hp + 80);
+              player.mp = Math.min(player.maxMp, player.mp + 40);
+              showBanner(`ENTERING ZONE ${stageZone} OF ${stageMaxZones}`, 'FINAL REGION GUARDIAN AHEAD!');
+              spawnWave(world.stageIdx, 1);
+            } else {
+              portal.active = true;
+            }
+          }
+          if (portal.active && Math.abs(targetX - portal.x) < 55) {
+            rpg.zonesCleared++;
+            gainRewards(120 + trapsDisarmed * 15, 200);
+            unlockNextMap(world.stageIdx);
+            transitionToStage(world.stageIdx + 1);
           }
         }
 
@@ -2488,7 +2920,6 @@
                 boss.atkAnim = 0.35;
                 if (boss.type === 'voranth') {
                   if (boss.phase === 1) {
-                    // Phase 1: Phase Shift + Data Surge + Reality Hack
                     if (Math.abs(dx) > 220) {
                       spawnParticles(bx, boss.y + boss.h * 0.5, '#38bdf8', 16, 220);
                       boss.x = Math.max(80, Math.min(world.width - boss.w - 40, targetX - boss.facing * 120));
@@ -2499,14 +2930,12 @@
                       projectiles.push({ fromPlayer: false, shape: 'spell', x: boss.x + boss.w / 2, y: boss.y + boss.h * 0.42, vx: boss.facing * 490, vy: k * 75, r: 12, dmg: 26, color: '#60a5fa', life: 2.2 });
                     }
                   } else if (boss.phase === 2) {
-                    // Phase 2: Nexus Slash + Soul Drain
                     AudioSys.heavy(); world.shake = 10;
                     boss.vx = boss.facing * 520;
                     slashArcs.push({ x: bx + boss.facing * 40, y: boss.y + boss.h * 0.45, facing: boss.facing, r: 95, step: 2, color: '#f43f5e', life: 0.25, maxLife: 0.25 });
                     projectiles.push({ fromPlayer: false, shape: 'wave', x: bx + boss.facing * 35, y: boss.y + boss.h * 0.45, vx: boss.facing * 560, vy: 0, r: 24, dmg: 34, color: '#f43f5e', life: 1.9 });
                     if (rectsOverlap(boss, targetBox)) damagePlayer(36);
                   } else {
-                    // Phase 3: Chaos Burst & Devour Realm
                     AudioSys.roar(); world.shake = 12;
                     spawnShockwave(bx, boss.y + boss.h * 0.5, 190, '#f43f5e', '#1e1b4b', 0.45);
                     for (let k = 0; k < 6; k++) {
@@ -2551,13 +2980,20 @@
           const pBox = { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 };
           if (p.fromPlayer) {
             let hit = false;
-            enemies.forEach(e => { if (rectsOverlap(pBox, e)) { e.hp -= p.dmg; e.hitFlash = 0.12; spawnParticles(p.x, p.y, p.color, 10); addFloatText(e.x + e.w / 2, e.y, `-${p.dmg}`, p.color); hit = true; } });
+            enemies.forEach(e => {
+              if (rectsOverlap(pBox, e)) {
+                e.hp -= p.dmg; e.hitFlash = 0.12;
+                spawnParticles(p.x, p.y, p.color, 10);
+                addFloatText(e.x + e.w / 2, e.y, `-${p.dmg}`, p.color);
+                hit = true;
+              }
+            });
             if (boss && boss.hp > 0 && rectsOverlap(pBox, boss)) {
               boss.hp = Math.max(0, boss.hp - p.dmg); boss.hitFlash = 0.12; boss.stagger = Math.min(boss.maxStagger, boss.stagger + (p.stagger || 10));
               spawnParticles(p.x, p.y, p.color, 14); addFloatText(boss.x + boss.w / 2, boss.y + 15, `-${p.dmg}`, p.color); checkBossTransitions(); hit = true;
             }
             if (hit) p.life = 0;
-          } else if (rectsOverlap(pBox, targetBox)) { damagePlayer(p.dmg); spawnParticles(p.x, p.y, p.color, 10); p.life = 0; }
+          } else if (rectsOverlap(pBox, targetBox)) { if (p.isTrap) damageTrap(p.dmg); else damagePlayer(p.dmg); spawnParticles(p.x, p.y, p.color, 10); p.life = 0; }
           if (p.life <= 0) projectiles.splice(i, 1);
         }
 
@@ -2570,13 +3006,24 @@
         const viewW = W / world.camZoom, viewH = H / world.camZoom;
         let focusX = targetX;
         if (boss && boss.hp > 0 && player.mode === 'MECH_COMBAT') focusX = (targetX + boss.x + boss.w / 2) * 0.5;
+        const prevCamX = world.camX;
         world.camX += (Math.max(0, Math.min(world.width - viewW, focusX - viewW * 0.45)) - world.camX) * Math.min(1, dt * 7);
         world.camY += (Math.max(-140, world.groundY - viewH * 0.78) - world.camY) * Math.min(1, dt * 7);
+        weatherSystem.update(dt, world.camX - prevCamX, true);
 
-        const nearMech = mech.active && Math.abs((player.x + player.w / 2) - (mech.x + 50)) < 150;
+        const nearMech = mech.active && Math.abs(pxCenter - (mech.x + 50)) < 150;
         if (player.mode === 'MECH_COMBAT' || nearMech) {
           elBtnMech.style.boxShadow = '0 0 18px #22d3ee';
           elBtnMech.innerHTML = (player.mode === 'MECH_COMBAT' ? '⏏️' : '🤖') + '<span class="orb-key">F</span>';
+        } else if (nearGlyph) {
+          elBtnMech.style.boxShadow = '0 0 18px #fbbf24';
+          elBtnMech.innerHTML = '🔑<span class="orb-key">F</span>';
+        } else if (nearTrap) {
+          elBtnMech.style.boxShadow = '0 0 18px #4ade80';
+          elBtnMech.innerHTML = '🛠️<span class="orb-key">F</span>';
+        } else if (nearRune) {
+          elBtnMech.style.boxShadow = '0 0 18px #38bdf8';
+          elBtnMech.innerHTML = '⚙️<span class="orb-key">F</span>';
         } else {
           elBtnMech.style.boxShadow = '';
           elBtnMech.innerHTML = '✨<span class="orb-key">F</span>';
@@ -2839,95 +3286,925 @@
         c.restore();
       }
 
+      // ==================== 50-ENVIRONMENT DYNAMIC WEATHER SYSTEM ====================
+      const elHudWeather = document.getElementById('hud-weather');
+      const WEATHER_META = {
+        rain:    { label: '🌧️ RAINFALL',     color: '#93c5fd' },
+        snow:    { label: '❄️ SNOWFALL',     color: '#e0f2fe' },
+        fog:     { label: '🌫️ MIST & FOG',   color: '#cbd5e1' },
+        sand:    { label: '🏜️ SANDSTORM',    color: '#fcd34d' },
+        ash:     { label: '🌋 ASH & EMBERS', color: '#fdba74' },
+        bubbles: { label: '🫧 DEEP CURRENT', color: '#67e8f9' },
+        clear:   { label: '🌤️ CLEAR SKIES',  color: '#cbd5e1' }
+      };
+
+      // Dedicated weather behavior for all 50 MAP_NAMES environments (0..49)
+      const ENV_WEATHER = [
+        /* 00 Floating Sky City */   { seq: ['fog', 'rain', 'clear'],    wind: -125, lightning: 0.25, fogCol: 'rgba(200,225,255,0.22)' },
+        /* 01 Ancient Ruins */       { seq: ['clear', 'fog', 'rain'],    wind: -65,  lightning: 0.15, fogCol: 'rgba(180,210,195,0.20)' },
+        /* 02 Forest of Giants */    { seq: ['fog', 'rain', 'clear'],    wind: -75,  lightning: 0.20, fogCol: 'rgba(175,215,185,0.24)' },
+        /* 03 Crystal Cavern */      { seq: ['fog', 'clear', 'rain'],    wind: -25,  lightning: 0.00, fogCol: 'rgba(165,215,245,0.22)' },
+        /* 04 Volcano Core */        { seq: ['ash', 'clear', 'ash'],     wind: -45,  lightning: 0.00, fogCol: 'rgba(220,100,45,0.18)' },
+        /* 05 Desert Wastes */       { seq: ['sand', 'clear', 'sand'],   wind: -175, lightning: 0.00, fogCol: 'rgba(217,160,90,0.22)' },
+        /* 06 Sunken Temple */       { seq: ['bubbles', 'fog', 'bubbles'], wind: -35, lightning: 0.00, fogCol: 'rgba(80,175,210,0.22)' },
+        /* 07 Bamboo Village */      { seq: ['rain', 'fog', 'clear'],    wind: -85,  lightning: 0.20, fogCol: 'rgba(185,220,200,0.22)' },
+        /* 08 Snow Peaks */          { seq: ['snow', 'fog', 'snow'],     wind: -145, lightning: 0.00, fogCol: 'rgba(215,235,255,0.26)' },
+        /* 09 Stormy Cliffs */       { seq: ['rain', 'fog', 'rain'],     wind: -215, lightning: 1.00, fogCol: 'rgba(140,170,210,0.25)' },
+        /* 10 Sacred Waterfall */    { seq: ['fog', 'rain', 'clear'],    wind: -95,  lightning: 0.15, fogCol: 'rgba(185,230,250,0.26)' },
+        /* 11 Mystic Forest */       { seq: ['fog', 'rain', 'clear'],    wind: -60,  lightning: 0.15, fogCol: 'rgba(170,220,205,0.26)' },
+        /* 12 Forgotten Castle */    { seq: ['fog', 'rain', 'clear'],    wind: -105, lightning: 0.45, fogCol: 'rgba(175,185,215,0.24)' },
+        /* 13 Lava Bridge */         { seq: ['ash', 'fog', 'ash'],       wind: -90,  lightning: 0.00, fogCol: 'rgba(195,95,55,0.20)' },
+        /* 14 Dark Swamp */          { seq: ['fog', 'rain', 'fog'],      wind: -55,  lightning: 0.30, fogCol: 'rgba(135,175,145,0.28)' },
+        /* 15 Moonlit Lake */        { seq: ['fog', 'clear', 'rain'],    wind: -50,  lightning: 0.10, fogCol: 'rgba(175,205,240,0.24)' },
+        /* 16 Neon Cyber City */     { seq: ['rain', 'fog', 'rain'],     wind: -130, lightning: 0.40, fogCol: 'rgba(130,190,235,0.20)' },
+        /* 17 Sky Train Station */   { seq: ['fog', 'rain', 'snow'],     wind: -155, lightning: 0.30, fogCol: 'rgba(195,220,245,0.22)' },
+        /* 18 Sandstorm Ruins */     { seq: ['sand', 'fog', 'sand'],     wind: -235, lightning: 0.00, fogCol: 'rgba(215,155,80,0.26)' },
+        /* 19 Giant Tree Realm */    { seq: ['fog', 'rain', 'clear'],    wind: -70,  lightning: 0.15, fogCol: 'rgba(170,220,180,0.24)' },
+        /* 20 Underground Mines */   { seq: ['fog', 'ash', 'clear'],     wind: -20,  lightning: 0.00, fogCol: 'rgba(155,155,165,0.24)' },
+        /* 21 Frozen Tundra */       { seq: ['snow', 'fog', 'snow'],     wind: -175, lightning: 0.00, fogCol: 'rgba(210,235,255,0.28)' },
+        /* 22 Celestial Arena */     { seq: ['clear', 'fog', 'rain'],    wind: -100, lightning: 0.25, fogCol: 'rgba(205,225,255,0.20)' },
+        /* 23 Crimson Forest */      { seq: ['fog', 'ash', 'rain'],      wind: -85,  lightning: 0.20, fogCol: 'rgba(210,145,145,0.22)' },
+        /* 24 Abandoned Fort */      { seq: ['rain', 'fog', 'clear'],    wind: -115, lightning: 0.35, fogCol: 'rgba(165,180,200,0.24)' },
+        /* 25 Clockwork Factory */   { seq: ['ash', 'fog', 'ash'],       wind: -65,  lightning: 0.00, fogCol: 'rgba(185,175,165,0.24)' },
+        /* 26 Toxic Wasteland */     { seq: ['fog', 'rain', 'fog'],      wind: -95,  lightning: 0.35, fogCol: 'rgba(150,205,115,0.26)' },
+        /* 27 Rainy Village */       { seq: ['rain', 'fog', 'rain'],     wind: -140, lightning: 0.65, fogCol: 'rgba(165,195,225,0.24)' },
+        /* 28 Floating Islands */    { seq: ['fog', 'rain', 'clear'],    wind: -135, lightning: 0.30, fogCol: 'rgba(200,225,255,0.24)' },
+        /* 29 Eclipse Temple */      { seq: ['fog', 'rain', 'ash'],      wind: -120, lightning: 0.75, fogCol: 'rgba(165,140,210,0.24)' },
+        /* 30 Deep Ocean */          { seq: ['bubbles', 'fog', 'bubbles'], wind: -40, lightning: 0.00, fogCol: 'rgba(65,155,205,0.25)' },
+        /* 31 Ghost Town */          { seq: ['fog', 'sand', 'fog'],      wind: -95,  lightning: 0.20, fogCol: 'rgba(175,185,195,0.28)' },
+        /* 32 Sacred Mountain */     { seq: ['snow', 'fog', 'clear'],    wind: -135, lightning: 0.00, fogCol: 'rgba(210,235,255,0.25)' },
+        /* 33 Canyon Bridge */       { seq: ['sand', 'clear', 'rain'],   wind: -165, lightning: 0.25, fogCol: 'rgba(210,165,110,0.20)' },
+        /* 34 Autumn Valley */       { seq: ['clear', 'fog', 'rain'],    wind: -95,  lightning: 0.15, fogCol: 'rgba(210,180,145,0.20)' },
+        /* 35 Ruined Colosseum */    { seq: ['sand', 'clear', 'rain'],   wind: -115, lightning: 0.30, fogCol: 'rgba(195,180,155,0.20)' },
+        /* 36 Starfall Plains */     { seq: ['clear', 'fog', 'rain'],    wind: -80,  lightning: 0.15, fogCol: 'rgba(175,200,235,0.20)' },
+        /* 37 Misty Swamp */         { seq: ['fog', 'rain', 'fog'],      wind: -50,  lightning: 0.25, fogCol: 'rgba(155,195,170,0.30)' },
+        /* 38 Dragon Shrine */       { seq: ['ash', 'rain', 'fog'],      wind: -125, lightning: 0.55, fogCol: 'rgba(205,130,105,0.22)' },
+        /* 39 Icy Fortress */        { seq: ['snow', 'fog', 'snow'],     wind: -165, lightning: 0.00, fogCol: 'rgba(205,235,255,0.27)' },
+        /* 40 Hollow Dimension */    { seq: ['fog', 'ash', 'rain'],      wind: -130, lightning: 0.70, fogCol: 'rgba(165,130,210,0.25)' },
+        /* 41 Celestial Gardens */   { seq: ['clear', 'fog', 'rain'],    wind: -75,  lightning: 0.15, fogCol: 'rgba(195,230,235,0.22)' },
+        /* 42 Wasteland Highway */   { seq: ['sand', 'ash', 'clear'],    wind: -160, lightning: 0.10, fogCol: 'rgba(195,165,125,0.24)' },
+        /* 43 Sandstone City */      { seq: ['sand', 'clear', 'sand'],   wind: -155, lightning: 0.00, fogCol: 'rgba(220,175,115,0.22)' },
+        /* 44 Lightning Tower */     { seq: ['rain', 'fog', 'rain'],     wind: -205, lightning: 1.25, fogCol: 'rgba(150,185,235,0.24)' },
+        /* 45 Spirit Realm */        { seq: ['fog', 'snow', 'fog'],      wind: -65,  lightning: 0.15, fogCol: 'rgba(175,215,230,0.28)' },
+        /* 46 Mecha Dockyard */      { seq: ['rain', 'fog', 'ash'],      wind: -135, lightning: 0.45, fogCol: 'rgba(170,190,210,0.24)' },
+        /* 47 Ruined Cathedral */    { seq: ['rain', 'fog', 'rain'],     wind: -155, lightning: 0.85, fogCol: 'rgba(165,175,205,0.26)' },
+        /* 48 Crystal Skyway */      { seq: ['snow', 'clear', 'fog'],    wind: -130, lightning: 0.00, fogCol: 'rgba(205,235,255,0.23)' },
+        /* 49 Final Dimension */     { seq: ['ash', 'rain', 'fog'],      wind: -185, lightning: 1.10, fogCol: 'rgba(175,135,215,0.25)' }
+      ];
+
+      const weatherSystem = {
+        profile: ENV_WEATHER[0],
+        sequence: ['fog', 'rain', 'clear'],
+        seqIndex: 0,
+        currentType: 'fog',
+        nextType: null,
+        phaseDuration: 18,
+        phaseTimer: 18,
+        fadeDuration: 3.0,
+        fadeTimer: 0,
+        fadeProgress: 0,
+        lightningAlpha: 0,
+        lightningCd: 7,
+        baseWind: -115,
+        windX: -115,
+        rainPool: [],
+        snowPool: [],
+        fogPool: [],
+        sandPool: [],
+        ashPool: [],
+        bubblePool: [],
+        splashes: [],
+        maxSplashes: 18,
+        poolsReady: false,
+        snowStamp: null,
+        fogStamp: null,
+        cachedW: 0,
+        cachedH: 0,
+        frostGrad: null,
+        rainHazeGrad: null,
+        sandHazeGrad: null,
+        ashHazeGrad: null,
+        oceanHazeGrad: null,
+
+        ensureAssets() {
+          if (!this.snowStamp) {
+            const sc = document.createElement('canvas');
+            sc.width = 16; sc.height = 16;
+            const sctx = sc.getContext('2d');
+            const g = sctx.createRadialGradient(8, 8, 1, 8, 8, 8);
+            g.addColorStop(0, 'rgba(248, 252, 255, 0.95)');
+            g.addColorStop(0.45, 'rgba(224, 242, 254, 0.52)');
+            g.addColorStop(1, 'rgba(224, 242, 254, 0)');
+            sctx.fillStyle = g;
+            sctx.fillRect(0, 0, 16, 16);
+            this.snowStamp = sc;
+          }
+          if (!this.fogStamp) {
+            const fc = document.createElement('canvas');
+            fc.width = 64; fc.height = 64;
+            const fctx = fc.getContext('2d');
+            const g = fctx.createRadialGradient(32, 32, 4, 32, 32, 32);
+            g.addColorStop(0, 'rgba(226, 236, 248, 0.42)');
+            g.addColorStop(0.55, 'rgba(203, 213, 225, 0.18)');
+            g.addColorStop(1, 'rgba(203, 213, 225, 0)');
+            fctx.fillStyle = g;
+            fctx.fillRect(0, 0, 64, 64);
+            this.fogStamp = fc;
+          }
+          if (!this.poolsReady) {
+            const w = W || 960, h = H || 540;
+            for (let i = 0; i < 64; i++) {
+              const depth = 0.5 + Math.random() * 0.7;
+              this.rainPool.push({ x: Math.random() * (w + 160) - 80, y: Math.random() * h, depth, speedY: (620 + Math.random() * 250) * depth, len: 0.025 + Math.random() * 0.014 });
+            }
+            for (let i = 0; i < 50; i++) {
+              const depth = 0.5 + Math.random() * 0.7;
+              this.snowPool.push({ x: Math.random() * (w + 160) - 80, y: Math.random() * h, depth, size: (4.5 + Math.random() * 6.5) * depth, speedY: (34 + Math.random() * 44) * depth, driftX: (Math.random() - 0.5) * 20, phase: Math.random() * Math.PI * 2, swayFreq: 1.0 + Math.random() * 1.4 });
+            }
+            for (let i = 0; i < 14; i++) {
+              const depth = 0.45 + Math.random() * 0.65;
+              this.fogPool.push({ x: Math.random() * (w + 300) - 150, y: h * (0.35 + Math.random() * 0.62), w: (220 + Math.random() * 220) * depth, h: (70 + Math.random() * 65) * depth, depth, speedMul: 0.25 + Math.random() * 0.35, alpha: 0.16 + Math.random() * 0.18 });
+            }
+            for (let i = 0; i < 62; i++) {
+              const depth = 0.5 + Math.random() * 0.7;
+              this.sandPool.push({ x: Math.random() * (w + 160) - 80, y: Math.random() * h, depth, speedMul: 1.3 + Math.random() * 0.9, speedY: (18 + Math.random() * 34) * depth, len: 0.032 + Math.random() * 0.022 });
+            }
+            for (let i = 0; i < 48; i++) {
+              const depth = 0.5 + Math.random() * 0.7;
+              this.ashPool.push({ x: Math.random() * (w + 160) - 80, y: Math.random() * h, depth, size: 1.8 + Math.random() * 2.4, speedY: -(26 + Math.random() * 38) * depth, phase: Math.random() * Math.PI * 2, isEmber: i % 3 === 0 });
+            }
+            for (let i = 0; i < 36; i++) {
+              const depth = 0.5 + Math.random() * 0.7;
+              this.bubblePool.push({ x: Math.random() * (w + 120) - 60, y: Math.random() * h, depth, r: (2.0 + Math.random() * 4.0) * depth, speedY: -(36 + Math.random() * 52) * depth, phase: Math.random() * Math.PI * 2 });
+            }
+            this.poolsReady = true;
+          }
+          if (W > 0 && H > 0 && (this.cachedW !== W || this.cachedH !== H)) {
+            this.cachedW = W; this.cachedH = H;
+            this.frostGrad = ctx.createLinearGradient(0, H * 0.45, 0, H);
+            this.frostGrad.addColorStop(0, 'rgba(186, 230, 253, 0)');
+            this.frostGrad.addColorStop(1, 'rgba(205, 235, 252, 0.13)');
+
+            this.rainHazeGrad = ctx.createLinearGradient(0, 0, 0, H);
+            this.rainHazeGrad.addColorStop(0, 'rgba(8, 16, 36, 0.22)');
+            this.rainHazeGrad.addColorStop(1, 'rgba(15, 28, 52, 0.10)');
+
+            this.sandHazeGrad = ctx.createLinearGradient(0, H * 0.2, 0, H);
+            this.sandHazeGrad.addColorStop(0, 'rgba(180, 120, 50, 0.05)');
+            this.sandHazeGrad.addColorStop(1, 'rgba(195, 135, 60, 0.18)');
+
+            this.ashHazeGrad = ctx.createLinearGradient(0, H * 0.3, 0, H);
+            this.ashHazeGrad.addColorStop(0, 'rgba(40, 12, 8, 0.05)');
+            this.ashHazeGrad.addColorStop(1, 'rgba(120, 40, 15, 0.16)');
+
+            this.oceanHazeGrad = ctx.createLinearGradient(0, 0, 0, H);
+            this.oceanHazeGrad.addColorStop(0, 'rgba(8, 55, 88, 0.18)');
+            this.oceanHazeGrad.addColorStop(1, 'rgba(6, 32, 58, 0.12)');
+          }
+        },
+
+        updateHudLabel() {
+          if (!elHudWeather) return;
+          const active = this.nextType && this.fadeProgress > 0.5 ? this.nextType : this.currentType;
+          const meta = WEATHER_META[active] || WEATHER_META.clear;
+          elHudWeather.textContent = meta.label;
+          elHudWeather.style.color = meta.color;
+        },
+
+        initForStage(st) {
+          this.ensureAssets();
+          const idx = st && typeof st.id === 'number' ? st.id : 0;
+          const prof = ENV_WEATHER[idx] || ENV_WEATHER[0];
+          this.profile = prof;
+          this.sequence = prof.seq;
+          this.seqIndex = 0;
+          this.currentType = this.sequence[0];
+          this.nextType = null;
+          this.baseWind = prof.wind;
+          this.windX = prof.wind;
+          this.phaseDuration = 18;
+          this.phaseTimer = 18;
+          this.fadeTimer = 0;
+          this.fadeProgress = 0;
+          this.lightningAlpha = 0;
+          this.lightningCd = prof.lightning > 0 ? (4 + Math.random() * 5) / Math.max(0.4, prof.lightning) : 999;
+          this.splashes.length = 0;
+          this.updateHudLabel();
+        },
+
+        beginTransition(targetType, duration = 3.2) {
+          if (!targetType || targetType === this.currentType) {
+            if (!this.nextType) return;
+          }
+          if (this.nextType === targetType) return;
+          // If redirecting mid-transition, smoothly promote whichever weather is dominant so there is no alpha pop
+          if (this.nextType && this.fadeProgress > 0.5) {
+            this.currentType = this.nextType;
+            this.fadeTimer = (1 - this.fadeProgress) * duration;
+          } else {
+            this.fadeTimer = 0;
+          }
+          this.fadeDuration = Math.max(0.5, duration);
+          this.nextType = targetType === this.currentType ? null : targetType;
+          this.fadeProgress = this.nextType ? this._smoothstep(this.fadeTimer / this.fadeDuration) : 0;
+        },
+
+        setWeather(targetType, duration = 3.2) {
+          this.beginTransition(targetType, duration);
+        },
+
+        _smoothstep(v) {
+          const s = Math.max(0, Math.min(1, v));
+          return s * s * (3 - 2 * s);
+        },
+
+        getWeight(type) {
+          if (this.nextType) {
+            const p = this.fadeProgress;
+            if (type === this.currentType) return 1 - p;
+            if (type === this.nextType) return p;
+            return 0;
+          }
+          return this.currentType === type ? 1 : 0;
+        },
+
+        getVisionMult() {
+          return 1.0 - Math.min(0.34, this.getWeight('fog') * 0.30 + this.getWeight('sand') * 0.32 + this.getWeight('rain') * 0.14);
+        },
+
+        update(dt, camDeltaX, advanceCycle) {
+          this.ensureAssets();
+          const w = W || 960;
+          const h = H || 540;
+          const t = performance.now() * 0.001;
+
+          // Normalize externally-assigned nextType without sudden intensity jumps
+          if (this.nextType && this.nextType === this.currentType) {
+            this.nextType = null;
+            this.fadeTimer = 0;
+            this.fadeProgress = 0;
+          }
+
+          if (advanceCycle) {
+            if (this.nextType) {
+              this.fadeTimer += dt;
+              const rawP = Math.min(1, this.fadeTimer / Math.max(0.25, this.fadeDuration));
+              this.fadeProgress = this._smoothstep(rawP);
+              if (rawP >= 1) {
+                this.currentType = this.nextType;
+                this.nextType = null;
+                this.fadeTimer = 0;
+                this.fadeProgress = 0;
+                this.phaseTimer = this.phaseDuration;
+              }
+              this.updateHudLabel();
+            } else {
+              this.phaseTimer -= dt;
+              if (this.phaseTimer <= 0) {
+                this.seqIndex = (this.seqIndex + 1) % this.sequence.length;
+                if (this.sequence[this.seqIndex] === this.currentType) {
+                  this.seqIndex = (this.seqIndex + 1) % this.sequence.length;
+                }
+                this.beginTransition(this.sequence[this.seqIndex]);
+              }
+            }
+          } else if (this.nextType) {
+            // Still advance smooth fade progress gently even when paused so transitions never freeze mid-crossfade
+            this.fadeTimer += dt * 0.5;
+            const rawP = Math.min(1, this.fadeTimer / Math.max(0.25, this.fadeDuration));
+            this.fadeProgress = this._smoothstep(rawP);
+            if (rawP >= 1) {
+              this.currentType = this.nextType;
+              this.nextType = null;
+              this.fadeTimer = 0;
+              this.fadeProgress = 0;
+              this.updateHudLabel();
+            }
+          }
+
+          const rainW = this.getWeight('rain');
+          const snowW = this.getWeight('snow');
+          const fogW = this.getWeight('fog');
+          const sandW = this.getWeight('sand');
+          const ashW = this.getWeight('ash');
+          const bubbleW = this.getWeight('bubbles');
+          const clearW = this.getWeight('clear');
+
+          // Smoothly cross-fade wind intensity across weather phases
+          const windScale = clearW * 0.45 + fogW * 0.55 + bubbleW * 0.65 + snowW * 0.85 + ashW * 0.90 + rainW * 1.05 + sandW * 1.25;
+          const targetWind = this.baseWind * windScale + Math.sin(t * 0.45) * Math.min(45, Math.abs(this.baseWind) * 0.35 + 12);
+          this.windX += (targetWind - this.windX) * Math.min(1, dt * 3.5);
+
+          // Environment-calibrated lightning flashes scaled smoothly by active storm weight
+          const stormStrength = Math.max(rainW, ashW * 0.85);
+          if (this.profile.lightning > 0 && stormStrength > 0.25 && advanceCycle) {
+            this.lightningCd -= dt;
+            if (this.lightningCd <= 0) {
+              this.lightningAlpha = Math.min(0.24, 0.14 * this.profile.lightning) * stormStrength;
+              this.lightningCd = (5.0 + Math.random() * 7.0) / Math.max(0.4, this.profile.lightning);
+            }
+          }
+          this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 1.15);
+
+          if (rainW > 0.01) {
+            const worldGroundScreenY = (world.groundY - world.camY) * world.camZoom;
+            for (let i = 0; i < this.rainPool.length; i++) {
+              const p = this.rainPool[i];
+              const prevY = p.y;
+              p.x += this.windX * p.depth * dt - camDeltaX * p.depth * 0.35;
+              p.y += p.speedY * dt;
+              if (advanceCycle && this.splashes.length < this.maxSplashes &&
+                  p.y >= worldGroundScreenY && prevY < worldGroundScreenY && Math.random() < 0.24) {
+                const wx = world.camX + (p.x / world.camZoom);
+                if (wx >= 0 && wx <= world.width) this.splashes.push({ x: wx, y: world.groundY, life: 0.2, maxLife: 0.2 });
+              }
+              if (p.x < -80) p.x += w + 160; else if (p.x > w + 80) p.x -= w + 160;
+              if (p.y > h + 30) { p.y = -20 - Math.random() * 20; p.x = Math.random() * (w + 160) - 80; }
+            }
+          }
+
+          if (snowW > 0.01) {
+            const snowWind = this.windX * 0.25;
+            for (let i = 0; i < this.snowPool.length; i++) {
+              const p = this.snowPool[i];
+              p.x += (p.driftX + snowWind + Math.sin(t * p.swayFreq + p.phase) * 18) * dt - camDeltaX * p.depth * 0.3;
+              p.y += p.speedY * dt;
+              if (p.x < -80) p.x += w + 160; else if (p.x > w + 80) p.x -= w + 160;
+              if (p.y > h + 20) { p.y = -15; p.x = Math.random() * (w + 160) - 80; }
+            }
+          }
+
+          if (fogW > 0.01) {
+            const fogDrift = (this.windX * 0.22) - 18;
+            for (let i = 0; i < this.fogPool.length; i++) {
+              const p = this.fogPool[i];
+              p.x += fogDrift * p.speedMul * dt - camDeltaX * p.depth * 0.22;
+              if (p.x < -p.w) p.x = w + p.w * 0.5;
+              else if (p.x > w + p.w) p.x = -p.w * 0.5;
+            }
+          }
+
+          if (sandW > 0.01) {
+            const gale = this.windX * 2.2;
+            for (let i = 0; i < this.sandPool.length; i++) {
+              const p = this.sandPool[i];
+              p.x += gale * p.depth * p.speedMul * dt - camDeltaX * p.depth * 0.35;
+              p.y += p.speedY * dt;
+              if (p.x < -90) p.x += w + 180; else if (p.x > w + 90) p.x -= w + 180;
+              if (p.y > h + 20) p.y = -15;
+            }
+          }
+
+          if (ashW > 0.01) {
+            const ashWind = this.windX * 0.35;
+            for (let i = 0; i < this.ashPool.length; i++) {
+              const p = this.ashPool[i];
+              p.x += (ashWind + Math.sin(t * 1.4 + p.phase) * 22) * dt - camDeltaX * p.depth * 0.3;
+              p.y += p.speedY * dt;
+              if (p.x < -80) p.x += w + 160; else if (p.x > w + 80) p.x -= w + 160;
+              if (p.y < -20) { p.y = h + 15; p.x = Math.random() * (w + 160) - 80; }
+            }
+          }
+
+          if (bubbleW > 0.01) {
+            for (let i = 0; i < this.bubblePool.length; i++) {
+              const p = this.bubblePool[i];
+              p.x += Math.sin(t * 2.0 + p.phase) * 14 * dt - camDeltaX * p.depth * 0.3;
+              p.y += p.speedY * dt;
+              if (p.x < -60) p.x += w + 120; else if (p.x > w + 60) p.x -= w + 120;
+              if (p.y < -20) { p.y = h + 15; p.x = Math.random() * (w + 120) - 60; }
+            }
+          }
+
+          for (let i = this.splashes.length - 1; i >= 0; i--) {
+            this.splashes[i].life -= dt;
+            if (this.splashes[i].life <= 0) {
+              this.splashes[i] = this.splashes[this.splashes.length - 1];
+              this.splashes.pop();
+            }
+          }
+        },
+
+        drawBack(c) {
+          const rainW = this.getWeight('rain');
+          const snowW = this.getWeight('snow');
+          const fogW = this.getWeight('fog');
+          const sandW = this.getWeight('sand');
+          const ashW = this.getWeight('ash');
+          const bubbleW = this.getWeight('bubbles');
+
+          if (rainW > 0.01 && this.rainHazeGrad) { c.save(); c.globalAlpha = rainW; c.fillStyle = this.rainHazeGrad; c.fillRect(0, 0, W, H); c.restore(); }
+          if (snowW > 0.01 && this.frostGrad) { c.save(); c.globalAlpha = snowW; c.fillStyle = this.frostGrad; c.fillRect(0, 0, W, H); c.restore(); }
+          if (sandW > 0.01 && this.sandHazeGrad) { c.save(); c.globalAlpha = sandW; c.fillStyle = this.sandHazeGrad; c.fillRect(0, 0, W, H); c.restore(); }
+          if (ashW > 0.01 && this.ashHazeGrad) { c.save(); c.globalAlpha = ashW; c.fillStyle = this.ashHazeGrad; c.fillRect(0, 0, W, H); c.restore(); }
+          if (bubbleW > 0.01 && this.oceanHazeGrad) { c.save(); c.globalAlpha = bubbleW; c.fillStyle = this.oceanHazeGrad; c.fillRect(0, 0, W, H); c.restore(); }
+          if (fogW > 0.01 && this.profile.fogCol) {
+            c.fillStyle = this.profile.fogCol;
+            c.save(); c.globalAlpha = fogW * 0.45; c.fillRect(0, H * 0.38, W, H * 0.62); c.restore();
+          }
+          if (this.lightningAlpha > 0.005) {
+            c.fillStyle = `rgba(220, 236, 255, ${this.lightningAlpha})`;
+            c.fillRect(0, 0, W, H);
+          }
+        },
+
+        drawWorldSplashes(c) {
+          const rainW = this.getWeight('rain');
+          if (rainW <= 0.01 || this.splashes.length === 0) return;
+          c.save();
+          c.strokeStyle = `rgba(205, 230, 248, ${0.55 * rainW})`;
+          c.lineWidth = 1.2;
+          c.beginPath();
+          for (let i = 0; i < this.splashes.length; i++) {
+            const s = this.splashes[i];
+            const prog = 1 - Math.max(0, s.life / s.maxLife);
+            const rx = 2.5 + prog * 7.5;
+            const ry = 1.2 + prog * 1.8;
+            c.moveTo(s.x + rx, s.y + 1);
+            c.ellipse(s.x, s.y + 1, rx, ry, 0, 0, Math.PI * 2);
+            const h = (1 - prog) * 5;
+            c.moveTo(s.x - 2, s.y); c.lineTo(s.x - 4 - prog * 3, s.y - h);
+            c.moveTo(s.x + 2, s.y); c.lineTo(s.x + 4 + prog * 3, s.y - h);
+          }
+          c.stroke();
+          c.restore();
+        },
+
+        drawFront(c) {
+          const rainW = this.getWeight('rain');
+          const snowW = this.getWeight('snow');
+          const fogW = this.getWeight('fog');
+          const sandW = this.getWeight('sand');
+          const ashW = this.getWeight('ash');
+          const bubbleW = this.getWeight('bubbles');
+
+          if (fogW > 0.01 && this.fogStamp) {
+            c.save();
+            for (let i = 0; i < this.fogPool.length; i++) {
+              const p = this.fogPool[i];
+              c.globalAlpha = p.alpha * fogW;
+              c.drawImage(this.fogStamp, p.x - p.w * 0.5, p.y - p.h * 0.5, p.w, p.h);
+            }
+            c.restore();
+          }
+
+          if (rainW > 0.01) {
+            c.save();
+            c.lineCap = 'round';
+            c.strokeStyle = `rgba(180, 210, 235, ${0.28 * rainW})`;
+            c.lineWidth = 1.0;
+            c.beginPath();
+            for (let i = 0; i < this.rainPool.length; i++) {
+              const p = this.rainPool[i];
+              if (p.depth >= 0.85) continue;
+              c.moveTo(p.x, p.y);
+              c.lineTo(p.x + this.windX * p.depth * p.len, p.y + p.speedY * p.len);
+            }
+            c.stroke();
+
+            c.strokeStyle = `rgba(215, 236, 252, ${0.50 * rainW})`;
+            c.lineWidth = 1.5;
+            c.beginPath();
+            for (let i = 0; i < this.rainPool.length; i++) {
+              const p = this.rainPool[i];
+              if (p.depth < 0.85) continue;
+              c.moveTo(p.x, p.y);
+              c.lineTo(p.x + this.windX * p.depth * p.len, p.y + p.speedY * p.len);
+            }
+            c.stroke();
+            c.restore();
+          }
+
+          if (snowW > 0.01 && this.snowStamp) {
+            c.save();
+            for (let i = 0; i < this.snowPool.length; i++) {
+              const p = this.snowPool[i];
+              c.globalAlpha = (0.35 + p.depth * 0.48) * snowW;
+              const half = p.size * 0.5;
+              c.drawImage(this.snowStamp, p.x - half, p.y - half, p.size, p.size);
+            }
+            c.restore();
+          }
+
+          if (sandW > 0.01) {
+            c.save();
+            c.strokeStyle = `rgba(245, 196, 120, ${0.38 * sandW})`;
+            c.lineWidth = 1.3;
+            c.beginPath();
+            const gale = this.windX * 2.2;
+            for (let i = 0; i < this.sandPool.length; i++) {
+              const p = this.sandPool[i];
+              c.moveTo(p.x, p.y);
+              c.lineTo(p.x + gale * p.depth * p.len, p.y + p.speedY * p.len);
+            }
+            c.stroke();
+            c.restore();
+          }
+
+          if (ashW > 0.01) {
+            c.save();
+            c.fillStyle = `rgba(148, 163, 184, ${0.42 * ashW})`;
+            c.beginPath();
+            for (let i = 0; i < this.ashPool.length; i++) {
+              const p = this.ashPool[i];
+              if (p.isEmber) continue;
+              c.rect(p.x, p.y, p.size, p.size * 0.7);
+            }
+            c.fill();
+
+            c.fillStyle = `rgba(251, 146, 60, ${0.65 * ashW})`;
+            c.beginPath();
+            for (let i = 0; i < this.ashPool.length; i++) {
+              const p = this.ashPool[i];
+              if (!p.isEmber) continue;
+              c.rect(p.x, p.y, p.size * 0.85, p.size * 0.85);
+            }
+            c.fill();
+            c.restore();
+          }
+
+          if (bubbleW > 0.01) {
+            c.save();
+            c.strokeStyle = `rgba(165, 243, 252, ${0.46 * bubbleW})`;
+            c.lineWidth = 1.2;
+            c.beginPath();
+            for (let i = 0; i < this.bubblePool.length; i++) {
+              const p = this.bubblePool[i];
+              c.moveTo(p.x + p.r, p.y);
+              c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            }
+            c.stroke();
+            c.restore();
+          }
+        }
+      };
+
+      const envRenderCache = { stageIdx: -1, h: 0, skyGrad: null, floorGrad: null };
+
+      function drawStageSky(c, st, th, t) {
+        const type = th ? th.skyType : 'sky_citadel';
+        const sunX = W * 0.68 - world.camX * 0.06;
+        const sunY = H * 0.30;
+
+        if (type === 'eclipse') {
+          c.fillStyle = st.accent; c.globalAlpha = 0.22;
+          c.beginPath(); c.arc(sunX, sunY, 92, 0, Math.PI * 2); c.fill();
+          c.globalAlpha = 1; c.fillStyle = '#05020a';
+          c.beginPath(); c.arc(sunX, sunY, 54, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = st.accent; c.lineWidth = 3;
+          c.beginPath(); c.arc(sunX, sunY, 56, 0, Math.PI * 2); c.stroke();
+        } else if (type === 'moon') {
+          c.fillStyle = 'rgba(226, 232, 240, 0.14)';
+          c.beginPath(); c.arc(sunX, sunY, 85, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#e2e8f0';
+          c.beginPath(); c.arc(sunX, sunY, 40, 0, Math.PI * 2); c.fill();
+          c.fillStyle = st.skyTop;
+          c.beginPath(); c.arc(sunX + 14, sunY - 8, 34, 0, Math.PI * 2); c.fill();
+        } else if (type === 'sun') {
+          c.fillStyle = 'rgba(251, 191, 36, 0.18)';
+          c.beginPath(); c.arc(sunX, sunY, 105, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fde68a';
+          c.beginPath(); c.arc(sunX, sunY, 44, 0, Math.PI * 2); c.fill();
+        } else if (type === 'aurora') {
+          c.save();
+          c.globalAlpha = 0.22;
+          c.strokeStyle = st.accent; c.lineWidth = 26;
+          c.beginPath();
+          for (let x = 0; x <= W; x += 48) {
+            const y = H * 0.20 + Math.sin(x * 0.012 + t * 0.6) * 28;
+            if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.stroke();
+          c.strokeStyle = '#34d399'; c.lineWidth = 14;
+          c.beginPath();
+          for (let x = 0; x <= W; x += 48) {
+            const y = H * 0.28 + Math.cos(x * 0.014 + t * 0.5) * 24;
+            if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.stroke();
+          c.restore();
+        } else if (type === 'cavern' || type === 'volcano_caldera') {
+          // Jagged cave/caldera stalactite ceiling
+          c.fillStyle = type === 'volcano_caldera' ? '#1c0705' : '#060916';
+          c.beginPath(); c.moveTo(0, 0);
+          for (let x = 0; x <= W + 60; x += 55) {
+            const drop = 28 + ((x * 7 + world.stageIdx * 19) % 58);
+            c.lineTo(x - (world.camX * 0.08) % 55, drop);
+            c.lineTo(x + 28 - (world.camX * 0.08) % 55, drop * 0.45);
+          }
+          c.lineTo(W, 0); c.closePath(); c.fill();
+        } else if (type === 'ocean_rays') {
+          c.save();
+          c.fillStyle = 'rgba(103, 232, 249, 0.08)';
+          for (let i = 0; i < 5; i++) {
+            const rx = ((i * 230 - world.camX * 0.08) % (W + 240)) - 60 + Math.sin(t * 0.7 + i) * 14;
+            c.beginPath();
+            c.moveTo(rx, 0); c.lineTo(rx + 60, 0); c.lineTo(rx + 150, H); c.lineTo(rx + 30, H);
+            c.closePath(); c.fill();
+          }
+          c.restore();
+        } else if (type === 'cyber_grid') {
+          c.save();
+          c.strokeStyle = st.accent; c.globalAlpha = 0.14; c.lineWidth = 1;
+          c.beginPath();
+          for (let y = H * 0.48; y < H; y += 22) { c.moveTo(0, y); c.lineTo(W, y); }
+          for (let x = -200; x < W + 200; x += 64) {
+            const bx = x - (world.camX * 0.1) % 64;
+            c.moveTo(W * 0.5 + (bx - W * 0.5) * 0.3, H * 0.48); c.lineTo(bx, H);
+          }
+          c.stroke();
+          c.restore();
+        } else if (type === 'canopy') {
+          c.fillStyle = 'rgba(4, 16, 10, 0.55)';
+          for (let i = 0; i < 6; i++) {
+            const cx = ((i * 220 - world.camX * 0.1) % (W + 240)) - 80;
+            c.beginPath(); c.arc(cx, 12, 95, 0, Math.PI * 2); c.fill();
+          }
+        } else if (type === 'storm_front') {
+          c.fillStyle = 'rgba(8, 12, 24, 0.45)';
+          for (let i = 0; i < 6; i++) {
+            const cx = ((i * 210 - world.camX * 0.1 + t * 14) % (W + 260)) - 100;
+            c.beginPath(); c.ellipse(cx, H * 0.16, 120, 34, 0, 0, Math.PI * 2); c.fill();
+          }
+        } else {
+          // sky_citadel: distant glowing celestial halo
+          c.fillStyle = st.accent; c.globalAlpha = 0.14;
+          c.beginPath(); c.arc(sunX, sunY, 96, 0, Math.PI * 2); c.fill();
+          c.globalAlpha = 0.35;
+          c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(sunX, sunY, 54, 0, Math.PI * 2); c.stroke();
+          c.globalAlpha = 1;
+        }
+      }
+
+      function drawStageMidground(c, st, th, t) {
+        const mid = th ? th.midType : 'ruined_arches';
+        const shift = world.camX * 0.22;
+        c.save();
+        c.fillStyle = 'rgba(5, 8, 20, 0.42)';
+        c.strokeStyle = st.accent;
+
+        if (mid === 'snow_peaks' || mid === 'volcano_cones') {
+          for (let i = 0; i < 6; i++) {
+            const px = ((i * 260 - shift) % (W + 360)) - 140;
+            const pkH = H * (0.42 + ((i + world.stageIdx) % 3) * 0.08);
+            c.fillStyle = mid === 'volcano_cones' ? '#1c0a08' : '#0f172a';
+            c.beginPath(); c.moveTo(px, H); c.lineTo(px + 135, H - pkH); c.lineTo(px + 270, H); c.closePath(); c.fill();
+            if (mid === 'snow_peaks') {
+              c.fillStyle = 'rgba(224, 242, 254, 0.45)';
+              c.beginPath(); c.moveTo(px + 135, H - pkH); c.lineTo(px + 92, H - pkH + 54); c.lineTo(px + 178, H - pkH + 54); c.closePath(); c.fill();
+            } else {
+              c.fillStyle = 'rgba(249, 115, 22, 0.55)';
+              c.fillRect(px + 122, H - pkH, 26, 12);
+            }
+          }
+        } else if (mid === 'pyramids' || mid === 'dunes') {
+          for (let i = 0; i < 5; i++) {
+            const px = ((i * 310 - shift) % (W + 400)) - 150;
+            c.fillStyle = 'rgba(42, 24, 8, 0.52)';
+            if (mid === 'pyramids') {
+              c.beginPath(); c.moveTo(px, H); c.lineTo(px + 125, H * 0.38); c.lineTo(px + 250, H); c.closePath(); c.fill();
+            } else {
+              c.beginPath(); c.ellipse(px + 140, H * 0.85, 210, 120, 0, Math.PI, 0); c.fill();
+            }
+          }
+        } else if (mid === 'giant_trees' || mid === 'bamboo') {
+          const step = mid === 'bamboo' ? 95 : 190;
+          const cnt = mid === 'bamboo' ? 12 : 6;
+          for (let i = 0; i < cnt; i++) {
+            const px = ((i * step - shift) % (W + 240)) - 80;
+            c.fillStyle = mid === 'bamboo' ? 'rgba(10, 42, 24, 0.58)' : 'rgba(12, 18, 14, 0.55)';
+            const tw = mid === 'bamboo' ? 14 : 52;
+            c.fillRect(px, H * 0.12, tw, H * 0.88);
+            if (mid === 'bamboo') {
+              c.fillStyle = st.accent; c.globalAlpha = 0.25;
+              for (let y = H * 0.2; y < H * 0.85; y += 52) c.fillRect(px - 2, y, tw + 4, 3);
+              c.globalAlpha = 1;
+            }
+          }
+        } else if (mid === 'cyber_skyline' || mid === 'sky_train') {
+          for (let i = 0; i < 9; i++) {
+            const px = ((i * 150 - shift) % (W + 240)) - 90;
+            const bh = H * (0.42 + ((i * 3 + world.stageIdx) % 4) * 0.10);
+            c.fillStyle = '#090d1a';
+            c.fillRect(px, H - bh, 86, bh);
+            c.fillStyle = st.accent; c.globalAlpha = 0.35;
+            c.fillRect(px + 10, H - bh + 16, 12, 6); c.fillRect(px + 34, H - bh + 16, 12, 6);
+            c.fillRect(px + 10, H - bh + 34, 48, 4);
+            c.globalAlpha = 1;
+          }
+          if (mid === 'sky_train') {
+            c.fillStyle = '#1e293b'; c.fillRect(0, H * 0.48, W, 10);
+            const tx = ((t * 140) % (W + 320)) - 220;
+            c.fillStyle = '#38bdf8'; c.fillRect(tx, H * 0.48 - 18, 160, 16);
+          }
+        } else if (mid === 'clockwork_gears') {
+          for (let i = 0; i < 5; i++) {
+            const gx = ((i * 240 - shift) % (W + 300)) - 90;
+            const gy = H * (0.34 + (i % 2) * 0.16);
+            c.save(); c.translate(gx, gy); c.rotate(t * (i % 2 ? 0.35 : -0.35));
+            c.strokeStyle = 'rgba(217, 119, 6, 0.32)'; c.lineWidth = 10;
+            c.beginPath(); c.arc(0, 0, 56, 0, Math.PI * 2); c.stroke();
+            for (let g = 0; g < 8; g++) {
+              const a = (g / 8) * Math.PI * 2;
+              c.fillStyle = 'rgba(217, 119, 6, 0.32)';
+              c.fillRect(Math.cos(a) * 54 - 6, Math.sin(a) * 54 - 6, 12, 12);
+            }
+            c.restore();
+          }
+        } else if (mid === 'waterfalls') {
+          for (let i = 0; i < 4; i++) {
+            const wx = ((i * 290 - shift) % (W + 340)) - 110;
+            c.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            c.fillRect(wx, H * 0.22, 140, H * 0.78);
+            c.fillStyle = 'rgba(125, 211, 252, 0.26)';
+            c.fillRect(wx + 32, H * 0.24, 56, H * 0.76);
+            const drop = (t * 90) % 36;
+            c.fillStyle = 'rgba(224, 242, 254, 0.38)';
+            for (let y = H * 0.24 + drop; y < H; y += 36) c.fillRect(wx + 42, y, 36, 12);
+          }
+        } else if (mid === 'floating_islands') {
+          for (let i = 0; i < 5; i++) {
+            const ix = ((i * 250 - shift) % (W + 300)) - 100;
+            const iy = H * (0.28 + (i % 3) * 0.11) + Math.sin(t * 0.8 + i) * 5;
+            c.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            c.beginPath(); c.moveTo(ix, iy); c.lineTo(ix + 110, iy); c.lineTo(ix + 70, iy + 48); c.lineTo(ix + 28, iy + 42); c.closePath(); c.fill();
+            c.fillStyle = st.accent; c.globalAlpha = 0.35; c.fillRect(ix + 6, iy - 3, 98, 4); c.globalAlpha = 1;
+          }
+        } else if (mid === 'crystals' || mid === 'void_monoliths') {
+          for (let i = 0; i < 7; i++) {
+            const cx = ((i * 200 - shift) % (W + 260)) - 80;
+            const ch = 120 + ((i * 29 + world.stageIdx * 13) % 110);
+            c.fillStyle = mid === 'crystals' ? st.accent : 'rgba(20, 10, 42, 0.65)';
+            c.globalAlpha = mid === 'crystals' ? 0.22 : 0.75;
+            c.beginPath(); c.moveTo(cx, H); c.lineTo(cx + 18, H - ch); c.lineTo(cx + 42, H); c.closePath(); c.fill();
+            c.globalAlpha = 1;
+          }
+        } else {
+          // castle_towers, ruined_arches, gothic_cathedral, village_roofs, shrine_gates, sunken_temple, toxic_vats, sea_cliffs, mineshafts
+          for (let i = 0; i < 7; i++) {
+            const px = ((i * 240 - shift) % (W + 300)) - 100;
+            c.fillStyle = 'rgba(8, 12, 24, 0.45)';
+            if (mid === 'village_roofs') {
+              c.fillRect(px, H * 0.56, 110, H * 0.44);
+              c.beginPath(); c.moveTo(px - 14, H * 0.56); c.lineTo(px + 55, H * 0.44); c.lineTo(px + 124, H * 0.56); c.closePath(); c.fill();
+            } else if (mid === 'shrine_gates') {
+              c.fillRect(px + 14, H * 0.42, 14, H * 0.58); c.fillRect(px + 84, H * 0.42, 14, H * 0.58);
+              c.fillRect(px, H * 0.42, 112, 12); c.fillRect(px + 8, H * 0.49, 96, 8);
+            } else {
+              c.fillRect(px, H * 0.30, 38, H * 0.70);
+              c.beginPath(); c.arc(px + 19, H * 0.40, 96, Math.PI, 0);
+              c.lineWidth = 14; c.strokeStyle = 'rgba(10, 14, 30, 0.38)'; c.stroke();
+            }
+          }
+        }
+        c.restore();
+      }
+
+      function drawStageProps(c, st, th, t) {
+        const prop = th ? th.propType : 'sky_beacon';
+        for (let bx = 180; bx < world.width; bx += 360) {
+          if (prop === 'tree_trunk' || prop === 'swamp_cypress') {
+            c.fillStyle = prop === 'swamp_cypress' ? '#1c241b' : '#2b1d14';
+            c.fillRect(bx - 24, world.groundY - 280, 48, 280);
+            c.fillStyle = prop === 'swamp_cypress' ? 'rgba(20, 83, 45, 0.55)' : 'rgba(22, 101, 52, 0.45)';
+            c.beginPath(); c.arc(bx, world.groundY - 260, 72, 0, Math.PI * 2); c.fill();
+          } else if (prop === 'crystal_cluster' || prop === 'ice_spire' || prop === 'void_crystal') {
+            c.fillStyle = st.accent; c.globalAlpha = 0.28;
+            c.beginPath(); c.moveTo(bx - 22, world.groundY); c.lineTo(bx, world.groundY - 135); c.lineTo(bx + 22, world.groundY); c.closePath(); c.fill();
+            c.beginPath(); c.moveTo(bx + 12, world.groundY); c.lineTo(bx + 32, world.groundY - 85); c.lineTo(bx + 46, world.groundY); c.closePath(); c.fill();
+            c.globalAlpha = 1;
+          } else if (prop === 'lava_vent') {
+            c.fillStyle = '#291512';
+            c.beginPath(); c.moveTo(bx - 30, world.groundY); c.lineTo(bx - 12, world.groundY - 46); c.lineTo(bx + 12, world.groundY - 46); c.lineTo(bx + 30, world.groundY); c.closePath(); c.fill();
+            c.fillStyle = '#f97316'; c.fillRect(bx - 10, world.groundY - 48, 20, 6);
+          } else if (prop === 'obelisk' || prop === 'tombstone') {
+            const h = prop === 'obelisk' ? 145 : 54;
+            c.fillStyle = prop === 'obelisk' ? '#452c17' : '#334155';
+            c.fillRect(bx - 14, world.groundY - h, 28, h);
+            c.fillStyle = st.accent; c.globalAlpha = 0.45;
+            c.fillRect(bx - 4, world.groundY - h + 14, 8, h * 0.45);
+            c.globalAlpha = 1;
+          } else if (prop === 'bamboo_lantern' || prop === 'village_lamp' || prop === 'torii_gate') {
+            c.fillStyle = prop === 'torii_gate' ? '#7f1d1d' : '#292524';
+            if (prop === 'torii_gate') {
+              c.fillRect(bx - 42, world.groundY - 150, 12, 150); c.fillRect(bx + 30, world.groundY - 150, 12, 150);
+              c.fillRect(bx - 54, world.groundY - 156, 108, 12); c.fillRect(bx - 44, world.groundY - 128, 88, 8);
+            } else {
+              c.fillRect(bx - 3, world.groundY - 96, 6, 96);
+              c.fillStyle = '#fde68a'; c.fillRect(bx - 10, world.groundY - 106, 20, 16);
+            }
+          } else if (prop === 'cyber_holo' || prop === 'storm_pylon' || prop === 'steam_pipe' || prop === 'dock_crane') {
+            c.fillStyle = '#1e293b'; c.fillRect(bx - 10, world.groundY - 180, 20, 180);
+            c.fillStyle = st.accent; c.globalAlpha = 0.5;
+            c.fillRect(bx - 22, world.groundY - 150, 44, 24);
+            c.globalAlpha = 1;
+          } else if (prop === 'toxic_drum') {
+            c.fillStyle = '#365314'; c.fillRect(bx - 14, world.groundY - 38, 28, 38);
+            c.fillStyle = '#a3e635'; c.fillRect(bx - 12, world.groundY - 24, 24, 6);
+          } else {
+            // sky_beacon, ruin_pillar, coral_pillar, water_totem, cathedral_column
+            c.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            const h = prop === 'ruin_pillar' ? 175 : 270;
+            c.fillRect(bx - 16, world.groundY - h, 32, h);
+            c.fillStyle = st.accent; c.globalAlpha = 0.25;
+            c.fillRect(bx - 4, world.groundY - h + 20, 8, h - 40);
+            c.globalAlpha = 1;
+          }
+        }
+      }
+
+      function drawStageFloor(c, st, th, t) {
+        const fl = th ? th.floorType : 'marble';
+        c.fillStyle = envRenderCache.floorGrad;
+        c.fillRect(0, world.groundY, world.width, 400);
+        c.fillStyle = st.accent;
+        c.fillRect(0, world.groundY, world.width, 3);
+
+        if (fl === 'magma_rock') {
+          c.fillStyle = 'rgba(249, 115, 22, 0.55)';
+          for (let bx = 24; bx < world.width; bx += 96) {
+            c.fillRect(bx, world.groundY + 10, 38, 4);
+            c.fillRect(bx + 28, world.groundY + 20, 24, 3);
+          }
+        } else if (fl === 'moss_stone' || fl === 'forest_earth') {
+          c.fillStyle = fl === 'forest_earth' ? 'rgba(74, 222, 128, 0.35)' : 'rgba(110, 231, 183, 0.25)';
+          for (let bx = 10; bx < world.width; bx += 36) {
+            c.fillRect(bx, world.groundY - 3, 6, 4);
+            c.fillRect(bx + 14, world.groundY - 2, 4, 3);
+          }
+        } else if (fl === 'sand') {
+          c.fillStyle = 'rgba(251, 191, 36, 0.16)';
+          for (let bx = 0; bx < world.width; bx += 64) {
+            c.fillRect(bx, world.groundY + 8, 46, 3);
+            c.fillRect(bx + 24, world.groundY + 18, 46, 3);
+          }
+        } else if (fl === 'ice' || fl === 'crystal_floor') {
+          c.fillStyle = 'rgba(224, 242, 254, 0.18)';
+          for (let bx = 0; bx < world.width; bx += 72) {
+            c.fillRect(bx + 8, world.groundY + 6, 36, 4);
+          }
+        } else if (fl === 'metal_deck') {
+          c.fillStyle = 'rgba(255, 255, 255, 0.09)';
+          for (let bx = 0; bx < world.width; bx += 56) {
+            c.fillRect(bx, world.groundY + 4, 2, 28);
+            c.fillRect(bx + 10, world.groundY + 10, 36, 3);
+          }
+        } else if (fl === 'swamp_mud') {
+          c.fillStyle = 'rgba(163, 230, 53, 0.24)';
+          for (let bx = 20; bx < world.width; bx += 110) {
+            c.fillRect(bx, world.groundY + 4, 54, 5);
+          }
+        } else {
+          c.fillStyle = 'rgba(255,255,255,0.06)';
+          for (let bx = 0; bx < world.width; bx += 48) {
+            c.fillRect(bx, world.groundY + 8, 42, 10);
+            c.fillRect(bx + 24, world.groundY + 22, 42, 10);
+          }
+        }
+      }
+
       function draw() {
         ctx.imageSmoothingEnabled = true;
         ctx.save();
         ctx.scale(DPR, DPR);
         const st = STAGES[world.stageIdx];
+        const th = st.theme || ENV_THEMES[0];
         const t = performance.now() * 0.001;
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, st.skyTop); sky.addColorStop(1, st.skyBot);
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-        // Parallax Distant Floating Islands & Celestial Sun/Eclipse Rose Window
-        ctx.save();
-        const sunX = W * 0.66 - world.camX * 0.08;
-        const sunY = H * 0.34;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 150);
-        sunGrad.addColorStop(0, st.accent);
-        sunGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.22)');
-        sunGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath(); ctx.arc(sunX, sunY, 150, 0, Math.PI * 2); ctx.fill();
-        // Stained-glass / Arcane Celestial Seal
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(sunX, sunY, 78, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(sunX, sunY, 54, 0, Math.PI * 2); ctx.stroke();
-        for (let r = 0; r < 8; r++) {
-          const a = (r / 8) * Math.PI * 2 + t * 0.08;
-          ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * 26, sunY + Math.sin(a) * 26);
-          ctx.lineTo(sunX + Math.cos(a) * 78, sunY + Math.sin(a) * 78); ctx.stroke();
-        }
-        ctx.restore();
+        if (envRenderCache.stageIdx !== world.stageIdx || envRenderCache.h !== H) {
+          envRenderCache.stageIdx = world.stageIdx;
+          envRenderCache.h = H;
+          const sg = ctx.createLinearGradient(0, 0, 0, H);
+          sg.addColorStop(0, st.skyTop); sg.addColorStop(1, st.skyBot);
+          envRenderCache.skyGrad = sg;
 
-        // Distant Parallax Castle Arches & Floating Spires
-        ctx.fillStyle = 'rgba(5, 8, 22, 0.35)';
-        for (let i = 0; i < 8; i++) {
-          const px = ((i * 320 - world.camX * 0.22) % (W + 420)) - 160;
-          ctx.fillRect(px, H * 0.25, 36, H * 0.75);
-          ctx.beginPath();
-          ctx.arc(px + 18, H * 0.38, 120, Math.PI, 0);
-          ctx.lineWidth = 18; ctx.strokeStyle = 'rgba(10, 14, 34, 0.34)'; ctx.stroke();
+          const fg = ctx.createLinearGradient(0, world.groundY, 0, world.groundY + 140);
+          fg.addColorStop(0, st.ground); fg.addColorStop(1, '#030612');
+          envRenderCache.floorGrad = fg;
         }
+
+        ctx.fillStyle = envRenderCache.skyGrad; ctx.fillRect(0, 0, W, H);
+        drawStageSky(ctx, st, th, t);
+        drawStageMidground(ctx, st, th, t);
+        weatherSystem.drawBack(ctx);
 
         ctx.save();
         const sx = (Math.random() - 0.5) * world.shake, sy = (Math.random() - 0.5) * world.shake;
         ctx.scale(world.camZoom, world.camZoom);
         ctx.translate(-world.camX + sx, -world.camY + sy);
 
-        // Background Pillars & Glowing Palace Braziers
-        for (let bx = 180; bx < world.width; bx += 360) {
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-          ctx.fillRect(bx - 18, world.groundY - 290, 36, 290);
-          ctx.fillStyle = st.accent; ctx.globalAlpha = 0.22;
-          ctx.fillRect(bx - 4, world.groundY - 260, 8, 220);
-          ctx.globalAlpha = 1;
-          // Brazier Pedestal + Flickering Flame
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(bx + 76, world.groundY - 34, 24, 34);
-          ctx.fillStyle = '#fbbf24';
-          ctx.fillRect(bx + 72, world.groundY - 38, 32, 6);
-          const fl = Math.sin(t * 14 + bx) * 4;
-          ctx.save();
-          ctx.shadowColor = '#f97316'; ctx.shadowBlur = 18;
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.moveTo(bx + 78, world.groundY - 38);
-          ctx.quadraticCurveTo(bx + 88 + fl, world.groundY - 68, bx + 98, world.groundY - 38);
-          ctx.fill();
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath(); ctx.arc(bx + 88, world.groundY - 44, 5, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        }
+        drawStageProps(ctx, st, th, t);
 
         ctx.fillStyle = st.accent;
-        world.ambient.forEach(a => { ctx.globalAlpha = 0.45; ctx.fillRect(a.x, a.y, a.s, a.s); });
+        world.ambient.forEach(a => { ctx.globalAlpha = 0.25; ctx.fillRect(a.x, a.y, a.s, a.s); });
         ctx.globalAlpha = 1;
 
-        // Marble Palace Floor + Polished Mirror Reflections
-        const flGrad = ctx.createLinearGradient(0, world.groundY, 0, world.groundY + 140);
-        flGrad.addColorStop(0, st.ground);
-        flGrad.addColorStop(1, '#030612');
-        ctx.fillStyle = flGrad; ctx.fillRect(0, world.groundY, world.width, 400);
-        ctx.fillStyle = st.accent; ctx.fillRect(0, world.groundY, world.width, 3.5);
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        for (let bx = 0; bx < world.width; bx += 48) {
-          ctx.fillRect(bx, world.groundY + 8, 42, 10);
-          ctx.fillRect(bx + 24, world.groundY + 22, 42, 10);
-        }
+        drawStageFloor(ctx, st, th, t);
 
-        // Real Inverted Floor Reflection for Hero & Blades (matching screenshot!)
-        if (player.mode === 'ON_FOOT' || player.mode === 'EXITING_MECH') {
+        // Floor Reflection on reflective surfaces (marble, ice, wet_slate, metal_deck, crystal_floor)
+        if ((player.mode === 'ON_FOOT' || player.mode === 'EXITING_MECH') &&
+            (th.floorType === 'marble' || th.floorType === 'ice' || th.floorType === 'wet_slate' || th.floorType === 'metal_deck' || th.floorType === 'crystal_floor')) {
           const ch = CHARACTERS[selectedCharIdx];
           const moving = Math.abs(player.vx) > 25 && player.onGround;
           const atkP = player.atkTimer > 0 ? 1 - (player.atkTimer / (player.atkDuration || 0.22)) : 0;
@@ -2946,7 +4223,110 @@
           ctx.restore();
         }
 
-        world.platforms.forEach(p => { ctx.fillStyle = '#1e293b'; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.fillStyle = st.accent; ctx.fillRect(p.x, p.y, p.w, 3); });
+        const heroCx = player.x + player.w / 2;
+
+        world.platforms.forEach(p => {
+          ctx.fillStyle = st.ground;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = st.accent;
+          ctx.fillRect(p.x, p.y, p.w, 3);
+        });
+
+        // Crumbling Stone Bridges
+        crumblePlatforms.forEach(cp => {
+          if (cp.state === 'BROKEN') {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(cp.x, cp.y, cp.w, cp.h);
+            ctx.restore();
+            return;
+          }
+          const jitter = cp.state === 'SHAKING' ? Math.sin(t * 60) * 3 : 0;
+          ctx.save();
+          ctx.fillStyle = cp.state === 'SHAKING' ? '#78350f' : '#475569';
+          ctx.strokeStyle = cp.state === 'SHAKING' ? '#fbbf24' : '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.fillRect(cp.x + jitter, cp.y, cp.w, cp.h);
+          ctx.strokeRect(cp.x + jitter, cp.y, cp.w, cp.h);
+          ctx.restore();
+        });
+
+        // Clue Tablet (Tomb Raider Glyph Code)
+        if (clueTablet) {
+          const g = GLYPHS[clueTablet.targetGlyph];
+          ctx.save();
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(clueTablet.x - 20, clueTablet.y, 40, 54, [10, 10, 2, 2]);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = g.col;
+          ctx.shadowColor = g.col;
+          ctx.shadowBlur = 10;
+          ctx.font = '900 18px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.sym, clueTablet.x, clueTablet.y + 27);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '800 9px Inter, sans-serif';
+          ctx.fillText(`CODE: ${g.name}`, clueTablet.x, clueTablet.y + 45);
+          ctx.restore();
+        }
+
+        // Rotating Glyph Pillars (Tomb Raider Seal Puzzle)
+        glyphPillars.forEach(gp => {
+          const g = GLYPHS[gp.val];
+          const matched = clueTablet && gp.val === clueTablet.targetGlyph;
+          const near = !puzzleSolved && Math.abs(heroCx - gp.x) < 62;
+          ctx.save();
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = matched ? '#fbbf24' : '#64748b';
+          ctx.lineWidth = matched ? 2.5 : 1.8;
+          ctx.fillRect(gp.x - 16, gp.y, 32, 68);
+          ctx.strokeRect(gp.x - 16, gp.y, 32, 68);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(gp.x, gp.y + 26, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = g.col;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = g.col;
+          ctx.shadowColor = g.col;
+          ctx.shadowBlur = matched ? 12 : 5;
+          ctx.font = '900 15px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.sym, gp.x, gp.y + 32);
+          ctx.shadowBlur = 0;
+          if (near) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '900 10px Inter, sans-serif';
+            ctx.fillText('[F] ROTATE', gp.x, gp.y - 10);
+          }
+          ctx.restore();
+        });
+
+        // Sliding Temple Vault Gate
+        if (vaultGate) {
+          const lift = vaultGate.h * (vaultGate.openAnim || 0);
+          const visH = Math.max(8, vaultGate.h - lift);
+          ctx.save();
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = vaultGate.open ? '#fbbf24' : '#94a3b8';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(vaultGate.x, vaultGate.y, vaultGate.w, visH);
+          ctx.strokeRect(vaultGate.x, vaultGate.y, vaultGate.w, visH);
+          if (visH > 28) {
+            ctx.fillStyle = vaultGate.open ? '#4ade80' : '#f97316';
+            ctx.beginPath();
+            ctx.arc(vaultGate.x + vaultGate.w / 2, vaultGate.y + visH * 0.5, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
 
         // Ancient Rune Switch
         if (runeSwitch) {
@@ -2955,14 +4335,56 @@
           ctx.fillRect(runeSwitch.x - 14, runeSwitch.y, 28, 34);
           ctx.fillStyle = '#fef08a';
           ctx.fillRect(runeSwitch.x - 6, runeSwitch.y + 6, 12, 12);
+          if (!runeSwitch.activated && Math.abs(heroCx - runeSwitch.x) < 58) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '900 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('[F] SWITCH', runeSwitch.x, runeSwitch.y - 8);
+          }
           ctx.restore();
         }
+
+        // Pressure Plates (Suppress Floor Spikes)
+        pressurePlates.forEach(pp => {
+          ctx.save();
+          const drop = pp.pressed ? 3 : 0;
+          ctx.fillStyle = pp.pressed ? '#38bdf8' : '#94a3b8';
+          ctx.fillRect(pp.x, world.groundY - 7 + drop, pp.w, 7 - drop);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(pp.x, world.groundY - 7 + drop, pp.w, 7 - drop);
+          ctx.restore();
+        });
+
+        // Wall Dart Traps
+        dartTraps.forEach(dtp => {
+          ctx.save();
+          ctx.translate(dtp.x, dtp.y);
+          ctx.fillStyle = dtp.disarmed ? '#334155' : '#475569';
+          ctx.strokeStyle = dtp.disarmed ? '#4ade80' : '#a3e635';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-12, -12, 24, 24, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = dtp.disarmed ? '#4ade80' : '#ef4444';
+          ctx.beginPath();
+          ctx.arc(dtp.dir * 6, 0, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          if (!dtp.disarmed && Math.abs(heroCx - dtp.x) < 60) {
+            ctx.fillStyle = '#4ade80';
+            ctx.font = '900 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('[F] DISARM', 0, -18);
+          }
+          ctx.restore();
+        });
 
         // Floor Spike Traps
         spikes.forEach(sp => {
           ctx.fillStyle = '#334155'; ctx.fillRect(sp.x, world.groundY - 4, sp.w, 6);
           const h = sp.up ? 24 : 5;
-          ctx.fillStyle = sp.up ? '#e2e8f0' : '#64748b';
+          ctx.fillStyle = spikesSuppressed > 0 ? '#38bdf8' : (sp.up ? '#e2e8f0' : '#64748b');
           for (let sx = sp.x + 6; sx < sp.x + sp.w - 6; sx += 12) {
             ctx.beginPath(); ctx.moveTo(sx - 4, world.groundY); ctx.lineTo(sx, world.groundY - h); ctx.lineTo(sx + 4, world.groundY); ctx.closePath(); ctx.fill();
           }
@@ -2979,13 +4401,136 @@
           ctx.restore();
         });
 
+        // Patrolling Saw Blades
+        sawBlades.forEach(sb => {
+          ctx.save();
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sb.minX, world.groundY - 2);
+          ctx.lineTo(sb.maxX, world.groundY - 2);
+          ctx.stroke();
+          ctx.translate(sb.x, sb.y);
+          ctx.rotate(sb.rot);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let k = 0; k < 12; k++) {
+            const a = (k / 12) * Math.PI * 2;
+            const rr = k % 2 === 0 ? sb.r : sb.r * 0.68;
+            if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Rhythmic Flame / Laser Vents
+        laserVents.forEach(lv => {
+          ctx.save();
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(lv.x - 4, world.groundY - 10, lv.w + 8, 10);
+          if (lv.warn) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(lv.x - 2, world.groundY - 11, lv.w + 4, 4);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.fillRect(lv.x + lv.w * 0.25, world.groundY - lv.h, lv.w * 0.5, lv.h);
+          } else if (lv.active) {
+            const lg = ctx.createLinearGradient(lv.x, world.groundY, lv.x, world.groundY - lv.h);
+            lg.addColorStop(0, '#f97316');
+            lg.addColorStop(0.5, '#ef4444');
+            lg.addColorStop(1, 'rgba(251,191,36,0.2)');
+            ctx.fillStyle = lg;
+            ctx.shadowColor = '#f97316';
+            ctx.shadowBlur = 16;
+            ctx.fillRect(lv.x, world.groundY - lv.h, lv.w, lv.h);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(lv.x + lv.w * 0.3, world.groundY - lv.h, lv.w * 0.4, lv.h);
+          }
+          ctx.restore();
+        });
+
+        // Falling Ceiling Stone Blocks
+        fallingBlocks.forEach(fb => {
+          const jx = fb.state === 'SHAKING' ? Math.sin(t * 70) * 3 : 0;
+          ctx.save();
+          if (fb.state === 'SHAKING') {
+            ctx.fillStyle = 'rgba(248, 113, 113, 0.22)';
+            ctx.fillRect(fb.x, world.groundY - 6, fb.w, 6);
+            ctx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(fb.x + fb.w / 2, fb.y + fb.h);
+            ctx.lineTo(fb.x + fb.w / 2, world.groundY - 4);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.fillStyle = fb.state === 'SHAKING' ? '#7f1d1d' : '#334155';
+          ctx.strokeStyle = fb.state === 'SHAKING' ? '#f87171' : '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.fillRect(fb.x + jx, fb.y, fb.w, fb.h);
+          ctx.strokeRect(fb.x + jx, fb.y, fb.w, fb.h);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(fb.x + jx + 6, fb.y + fb.h);
+          ctx.lineTo(fb.x + jx + fb.w * 0.25, fb.y + fb.h + 10);
+          ctx.lineTo(fb.x + jx + fb.w * 0.5, fb.y + fb.h);
+          ctx.lineTo(fb.x + jx + fb.w * 0.75, fb.y + fb.h + 10);
+          ctx.lineTo(fb.x + jx + fb.w - 6, fb.y + fb.h);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Indiana Jones Rolling Temple Boulders
+        boulders.forEach(b => {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+          const bg = ctx.createRadialGradient(-b.r * 0.28, -b.r * 0.28, 4, 0, 0, b.r);
+          bg.addColorStop(0, '#94a3b8');
+          bg.addColorStop(0.65, '#475569');
+          bg.addColorStop(1, '#1e293b');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-b.r * 0.55, -b.r * 0.2);
+          ctx.lineTo(-b.r * 0.1, b.r * 0.15);
+          ctx.lineTo(b.r * 0.45, -b.r * 0.35);
+          ctx.moveTo(-b.r * 0.2, b.r * 0.5);
+          ctx.lineTo(b.r * 0.3, b.r * 0.25);
+          ctx.stroke();
+          ctx.restore();
+        });
+
         relics.forEach(r => {
           if (r.collected) return;
           ctx.save(); ctx.translate(r.x, r.y + Math.sin(performance.now() * 0.004) * 5);
-          ctx.fillStyle = r.locked ? '#64748b' : '#fbbf24';
-          ctx.shadowColor = r.locked ? '#38bdf8' : '#fbbf24'; ctx.shadowBlur = 14;
-          ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(10, 0); ctx.lineTo(0, 12); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill();
-          if (r.locked) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(-15, -16, 30, 32); }
+          ctx.fillStyle = r.locked ? '#64748b' : (r.isIdol ? '#facc15' : '#fbbf24');
+          ctx.shadowColor = r.locked ? '#38bdf8' : '#fbbf24'; ctx.shadowBlur = r.isIdol ? 20 : 14;
+          if (r.isIdol) {
+            ctx.beginPath();
+            ctx.roundRect(-9, -15, 18, 22, 6);
+            ctx.fill();
+            ctx.fillRect(-12, 7, 24, 6);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-5, -9, 3, 3);
+            ctx.fillRect(2, -9, 3, 3);
+          } else {
+            ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(10, 0); ctx.lineTo(0, 12); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill();
+          }
+          if (r.locked) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(-15, -18, 30, 34); }
           ctx.restore();
         });
 
@@ -3171,8 +4716,10 @@
         ctx.font = '900 16px Inter, sans-serif'; ctx.textAlign = 'center';
         floatingTexts.forEach(f => { ctx.globalAlpha = Math.min(1, f.life * 2); ctx.fillStyle = f.color; ctx.fillText(f.txt, f.x, f.y); });
         ctx.globalAlpha = 1;
+        weatherSystem.drawWorldSplashes(ctx);
 
         ctx.restore();
+        weatherSystem.drawFront(ctx);
         // Dramatic Anime Edge Vignette
         const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.28, W * 0.5, H * 0.5, W * 0.72);
         vig.addColorStop(0, 'rgba(0,0,0,0)');
@@ -3535,7 +5082,7 @@
           elModalBody.appendChild(grid);
         } else {
           elModalTitle.textContent = mode.toUpperCase();
-          elModalBody.innerHTML = `<div class="item-card"><div class="ic-tag">NEXUS SYSTEM</div><div class="ic-name">${CHARACTERS[selectedCharIdx].name} — ${CHARACTERS[selectedCharIdx].skill}</div><div class="ic-sub">Active Region: ${STAGES[world.stageIdx].code} ${STAGES[world.stageIdx].name}. Use Touch Controls or Keyboard (A/D, Space, Shift, J/K/Q, F for VAYRUKA).</div></div>`;
+          elModalBody.innerHTML = `<div class="item-card"><div class="ic-tag">NEXUS SYSTEM</div><div class="ic-name">${CHARACTERS[selectedCharIdx].name} — ${CHARACTERS[selectedCharIdx].skill}</div><div class="ic-sub">Active Region: ${STAGES[world.stageIdx].code} ${STAGES[world.stageIdx].name}. Controls: A/D Move, W/Space Jump, Shift Dash, F Rotate Glyphs/Disarm Traps/Mech, J/K/Q Combat.</div></div>`;
         }
         elSubModal.classList.remove('hidden');
       }
@@ -3619,6 +5166,12 @@
         elHome.classList.remove('hidden');
         refreshHomeHero();
       };
+      window.addEventListener('keydown', e => {
+        if (!elSplash.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          elSplash.click();
+        }
+      });
 
       function startGameplay(stageIdx) {
         AudioSys.init();
@@ -3666,9 +5219,16 @@
         mctx.fillStyle = 'rgba(15,23,42,0.9)'; mctx.fillRect(0, 0, 118, 34);
         mctx.fillStyle = '#334155'; mctx.fillRect(0, 26, 118, 2);
         const sx = 114 / world.width;
+        glyphPillars.forEach(gp => {
+          const solved = clueTablet && gp.val === clueTablet.targetGlyph;
+          mctx.fillStyle = solved ? '#fbbf24' : '#f59e0b';
+          mctx.fillRect(2 + gp.x * sx, 13, 3, 13);
+        });
+        sawBlades.forEach(sb => { mctx.fillStyle = '#fb923c'; mctx.fillRect(2 + sb.x * sx, 22, 3, 4); });
         mctx.fillStyle = '#38bdf8'; mctx.fillRect(2 + player.x * sx, 16, 4, 8);
         if (mech.active) { mctx.fillStyle = '#22d3ee'; mctx.fillRect(2 + mech.x * sx, 12, 5, 12); }
         enemies.forEach(e => { mctx.fillStyle = '#ef4444'; mctx.fillRect(2 + e.x * sx, 18, 3, 6); });
+        boulders.forEach(b => { mctx.fillStyle = '#cbd5e1'; mctx.fillRect(2 + b.x * sx, 14, 5, 10); });
         if (boss && boss.hp > 0) { mctx.fillStyle = '#f43f5e'; mctx.fillRect(2 + boss.x * sx, 8, 7, 16); }
         if (portal && portal.active) { mctx.fillStyle = '#4ade80'; mctx.fillRect(2 + portal.x * sx, 10, 4, 14); }
 

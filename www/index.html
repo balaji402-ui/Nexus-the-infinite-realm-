@@ -1,4 +1,3 @@
-npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capacitor/cli
 <!DOCTYPE html>
 <html lang="en">
 
@@ -1668,7 +1667,8 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
 
       const mech = {
         active: false, x: 420, y: 0, hp: 850, maxHp: 850, energy: 100, maxEnergy: 100,
-        facing: 1, vx: 0, vy: 0, onGround: true, atkTimer: 0, stateTimer: 0
+        facing: 1, vx: 0, vy: 0, onGround: true, atkTimer: 0, atkType: 'light', stateTimer: 0,
+        entryStartX: 0, entryStartY: 0
       };
 
       const player = {
@@ -1676,10 +1676,11 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         facing: 1, onGround: false, jumpsLeft: 2,
         hp: 328, maxHp: 328, mp: 120, maxMp: 120,
         mode: 'ON_FOOT', dashTimer: 0, dashCd: 0,
-        atkTimer: 0, comboStep: 0, invuln: 0, afterimages: []
+        atkTimer: 0, atkDuration: 0.22, atkType: 'light', comboStep: 0,
+        invuln: 0, afterimages: [], ascendTimer: 0, riftCharge: 0
       };
 
-      let enemies = [], projectiles = [], particles = [], floatingTexts = [], slashArcs = [], relics = [], spikes = [], pendulums = [], runeSwitch = null;
+      let enemies = [], projectiles = [], particles = [], floatingTexts = [], slashArcs = [], shockwaves = [], relics = [], spikes = [], pendulums = [], runeSwitch = null;
       let stageWave = 1, stageMaxWaves = 3, stageZone = 1, stageMaxZones = 5, stageRelicsFound = 0, totalRelics = 0;
       const rpg = { level: 1, exp: 0, expNext: 120, gold: 500, weaponLv: 1, armorLv: 1, zonesCleared: 0, questsDone: new Set() };
       try {
@@ -1760,19 +1761,24 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         csCtx.fillStyle = scene.fg; csCtx.fillRect(0, h - 48, w, 3);
 
         if (scene.mode === 'hero' || scene.mode === 'glitch') {
-          drawHeroSprite(csCtx, w * 0.35, h - 98, 2.2, 1, CHARACTERS[selectedCharIdx], false, true, false);
+          drawHeroSprite(csCtx, w * 0.35, h - 98, 2.2, 1, CHARACTERS[selectedCharIdx], false, true, false, { atkType: 'skill', atkProgress: 0.55, ascended: true });
         } else if (scene.mode === 'mech') {
-          csCtx.fillStyle = '#334155'; csCtx.fillRect(w * 0.42, h - 220, 110, 140);
-          csCtx.fillStyle = '#22d3ee'; csCtx.beginPath(); csCtx.arc(w * 0.49, h - 165, 22, 0, Math.PI * 2); csCtx.fill();
+          csCtx.save();
+          csCtx.translate(w * 0.5, h - 135);
+          drawVayrukaGeometry(csCtx, 1.25, 1, 0, 0, true, 0);
+          csCtx.restore();
+          drawHeroSprite(csCtx, w * 0.26, h - 98, 1.9, 1, CHARACTERS[selectedCharIdx], false, false, false);
         } else if (scene.mode === 'founders') {
           for (let f = 0; f < 6; f++) {
             csCtx.fillStyle = 'rgba(96, 165, 250, 0.72)';
             csCtx.beginPath(); csCtx.roundRect(140 + f * 92, h - 180, 38, 120, 10); csCtx.fill();
           }
         } else if (scene.mode === 'voranth') {
-          csCtx.fillStyle = '#1e1b4b'; csCtx.fillRect(w * 0.56, h - 210, 88, 155);
-          csCtx.fillStyle = '#f43f5e'; csCtx.fillRect(w * 0.60, h - 195, 38, 10);
-          drawHeroSprite(csCtx, w * 0.28, h - 98, 2.0, 1, CHARACTERS[selectedCharIdx], false, false, false);
+          csCtx.save();
+          csCtx.translate(w * 0.64, h - 135);
+          drawVoranthGeometry(csCtx, 1.2, -1, 3, 0, false);
+          csCtx.restore();
+          drawHeroSprite(csCtx, w * 0.28, h - 98, 2.0, 1, CHARACTERS[selectedCharIdx], false, true, false, { atkType: 'light', atkProgress: 0.5 });
         } else {
           csCtx.fillStyle = scene.fg; csCtx.beginPath(); csCtx.roundRect(w * 0.52, h - 215, 130, 160, 18); csCtx.fill();
           drawHeroSprite(csCtx, w * 0.28, h - 98, 2.0, 1, CHARACTERS[selectedCharIdx], false, true, false);
@@ -1869,7 +1875,7 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         const st = STAGES[idx];
         world.groundY = 520;
         world.width = st.boss ? 2100 : 2400;
-        enemies = []; projectiles = []; particles = []; floatingTexts = [];
+        enemies = []; projectiles = []; particles = []; floatingTexts = []; slashArcs = []; shockwaves = [];
         boss = null; portal = null;
 
         const ch = CHARACTERS[selectedCharIdx];
@@ -1962,32 +1968,51 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
       function addFloatText(x, y, txt, color = '#fbbf24') { floatingTexts.push({ x, y, txt, color, life: 0.85 }); }
       function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
+      function spawnShockwave(x, y, maxR, color, color2 = null, life = 0.36) {
+        shockwaves.push({ x, y, r: 10, maxR, color, color2, life, maxLife: life });
+      }
+
       function performAttack(type) {
         if (player.mode === 'MECH_COMBAT') {
           if (mech.atkTimer > 0) return;
           aiBrain.record(type);
           if (type === 'skill') {
             if (mech.energy < 25) return;
-            mech.energy -= 25; mech.atkTimer = 0.35; AudioSys.plasma(); world.shake = 6;
-            projectiles.push({ fromPlayer: true, x: mech.x + (mech.facing > 0 ? 110 : -20), y: mech.y + 58, vx: mech.facing * 780, vy: 0, r: 14, dmg: 85, stagger: 22, color: '#22d3ee', life: 1.5 });
+            mech.energy -= 25; mech.atkTimer = 0.36; mech.atkType = 'cannon'; AudioSys.plasma(); world.shake = 7;
+            const muzzleX = mech.x + 53 + mech.facing * 64;
+            const muzzleY = mech.y + 58;
+            spawnParticles(muzzleX, muzzleY, '#fb923c', 16, 260);
+            spawnShockwave(muzzleX, muzzleY, 44, '#f97316', '#fef08a', 0.22);
+            projectiles.push({ fromPlayer: true, shape: 'plasma', x: muzzleX, y: muzzleY, vx: mech.facing * 820, vy: 0, r: 16, dmg: 92, stagger: 24, color: '#f97316', life: 1.5 });
             return;
           }
           mech.atkTimer = type === 'heavy' ? 0.44 : 0.25;
+          mech.atkType = type;
           if (type === 'heavy') AudioSys.heavy(); else AudioSys.slash();
-          const reach = type === 'heavy' ? 170 : 135;
-          const dmg = type === 'heavy' ? 95 : 58;
-          hitTargets({ x: mech.facing > 0 ? mech.x + 60 : mech.x + 40 - reach, y: mech.y + 15, w: reach, h: 120 }, dmg, type === 'heavy' ? 28 : 14, '#22d3ee');
+          const reach = type === 'heavy' ? 185 : 145;
+          const dmg = type === 'heavy' ? 102 : 62;
+          slashArcs.push({
+            x: mech.x + 53 + mech.facing * 36,
+            y: mech.y + 62,
+            facing: mech.facing,
+            r: type === 'heavy' ? 92 : 72,
+            step: type === 'heavy' ? 2 : 0,
+            color: type === 'heavy' ? '#38bdf8' : '#22d3ee',
+            life: 0.22, maxLife: 0.22
+          });
+          hitTargets({ x: mech.facing > 0 ? mech.x + 55 : mech.x + 45 - reach, y: mech.y + 10, w: reach, h: 132 }, dmg, type === 'heavy' ? 30 : 15, '#22d3ee');
           return;
         }
 
         if (player.atkTimer > 0) return;
         const ch = CHARACTERS[selectedCharIdx];
-        const baseAtk = ch.atk + (rpg.level - 1) * 2 + (rpg.weaponLv - 1) * 6;
+        const ascMult = player.ascendTimer > 0 ? 1.25 : 1;
+        const baseAtk = Math.round((ch.atk + (rpg.level - 1) * 2 + (rpg.weaponLv - 1) * 6) * ascMult);
         const px = player.x + player.w / 2 + player.facing * 20;
         const py = player.y + 26;
         aiBrain.record(type);
 
-        // ---- SKILL (R / Q) ----
+        // ---- SKILL (R) / TWIN-STAR CATACLYSM ----
         if (type === 'skill') {
           const alliance = CHARACTERS.filter((c, i) => i !== selectedCharIdx && c.id !== 'kalika' && storyState.unlockedMaxMap >= c.unlockMap);
           if (alliance.length > 0 && player.mp >= 20) {
@@ -1996,7 +2021,9 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
             projectiles.push({ fromPlayer: true, shape: ally.type === 'bow' ? 'arrow' : 'spell', x: px, y: py - 14, vx: player.facing * 690, vy: 0, r: 11, dmg: Math.round(baseAtk * 0.85), stagger: 10, color: ally.energy, life: 1.1 });
           }
           if (player.mp < 20) return;
-          player.mp -= 20; player.atkTimer = 0.34; AudioSys.plasma(); world.shake = 5;
+          player.mp -= 20; player.atkTimer = 0.42; player.atkDuration = 0.42; player.atkType = 'skill';
+          player.ascendTimer = Math.max(player.ascendTimer, 4.5);
+          AudioSys.plasma(); world.shake = 8;
           if (ch.type === 'bow') {
             for (let k = -2; k <= 2; k++) {
               projectiles.push({ fromPlayer: true, shape: 'arrow', x: px, y: py, vx: player.facing * 760, vy: k * 65, r: 10, dmg: Math.round(baseAtk * 0.9), stagger: 8, color: ch.energy, life: 1.2 });
@@ -2012,9 +2039,22 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
           } else if (ch.type === 'sword') {
             projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py, vx: player.facing * 640, vy: 0, r: 24, dmg: Math.round(baseAtk * 2.2), stagger: 26, color: ch.energy, life: 1.1 });
           } else {
-            // Dual blades: Twin crossing energy blades
-            projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py - 6, vx: player.facing * 680, vy: 0, r: 16, dmg: Math.round(baseAtk * 1.35), stagger: 14, color: ch.energy, life: 1.0 });
-            projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py + 8, vx: player.facing * 640, vy: 0, r: 16, dmg: Math.round(baseAtk * 1.35), stagger: 14, color: ch.accent, life: 1.0 });
+            // Twin-Star Cataclysm: Cross Azure & Ember blades + vortex pull + dual shockwave
+            const cx = player.x + player.w / 2 + player.facing * 52;
+            const cy = player.y + player.h * 0.45;
+            spawnShockwave(cx, cy, 130, ch.energy, ch.accent, 0.42);
+            spawnParticles(cx, cy, ch.energy, 18, 280);
+            spawnParticles(cx, cy, ch.accent, 18, 280);
+            slashArcs.push({ x: cx, y: cy, facing: player.facing, r: 64, step: 1, color: ch.energy, life: 0.26, maxLife: 0.26 });
+            slashArcs.push({ x: cx, y: cy, facing: -player.facing, r: 64, step: 2, color: ch.accent, life: 0.26, maxLife: 0.26 });
+            enemies.forEach(e => {
+              if (Math.abs((e.x + e.w / 2) - cx) < 180) {
+                e.x += (cx - (e.x + e.w / 2)) * 0.32;
+              }
+            });
+            hitTargets({ x: cx - 85, y: cy - 70, w: 170, h: 140 }, Math.round(baseAtk * 1.5), 20, ch.energy);
+            projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py - 6, vx: player.facing * 700, vy: 0, r: 18, dmg: Math.round(baseAtk * 1.25), stagger: 14, color: ch.energy, life: 1.0 });
+            projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py + 8, vx: player.facing * 660, vy: 0, r: 18, dmg: Math.round(baseAtk * 1.25), stagger: 14, color: ch.accent, life: 1.0 });
           }
           return;
         }
@@ -2022,6 +2062,7 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         // ---- BOW (PENSHAN): Ranged Arrows ----
         if (ch.type === 'bow') {
           player.atkTimer = type === 'heavy' ? 0.36 : 0.22;
+          player.atkDuration = player.atkTimer; player.atkType = type;
           AudioSys.slash();
           if (type === 'heavy') {
             for (let k = -1; k <= 1; k++) {
@@ -2036,10 +2077,12 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         // ---- CHAKRA (AAROHINI): Spinning Lotus & AoE Blast ----
         if (ch.type === 'chakra') {
           player.atkTimer = type === 'heavy' ? 0.38 : 0.24;
+          player.atkDuration = player.atkTimer; player.atkType = type;
           AudioSys.plasma();
           if (type === 'heavy') {
             const bx = player.x + player.w / 2 + player.facing * 75;
             spawnParticles(bx, py + 10, '#f472b6', 22, 260);
+            spawnShockwave(bx, py + 10, 75, '#f472b6', '#fbbf24', 0.3);
             hitTargets({ x: bx - 55, y: player.y - 10, w: 110, h: 85 }, Math.round(baseAtk * 1.8), 20, '#f472b6');
           } else {
             projectiles.push({ fromPlayer: true, shape: 'chakra', x: px, y: py, vx: player.facing * 540, vy: 0, r: 15, dmg: Math.round(baseAtk * 1.05), stagger: 10, color: ch.accent, life: 1.1 });
@@ -2050,6 +2093,7 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         // ---- STAFF (KALIKA): Spell Cast & Hands of Tartarus ----
         if (ch.type === 'staff') {
           player.atkTimer = type === 'heavy' ? 0.40 : 0.25;
+          player.atkDuration = player.atkTimer; player.atkType = type;
           AudioSys.plasma();
           if (type === 'heavy') {
             const cx = player.x + player.w / 2 + player.facing * 85;
@@ -2062,38 +2106,52 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
           return;
         }
 
-        // ---- SWORD & DUAL BLADES: Martial Arts Melee Combos ----
-        player.atkTimer = type === 'heavy' ? 0.32 : 0.18;
+        // ---- SWORD & DUAL BLADES: Azure Cut (Light) & Ember Reaver (Heavy) ----
+        const dur = type === 'heavy' ? 0.34 : 0.21;
+        player.atkTimer = dur;
+        player.atkDuration = dur;
+        player.atkType = type;
         player.comboStep = (player.comboStep + 1) % 3;
         const isSword = ch.type === 'sword';
-        player.vx = player.facing * (type === 'heavy' ? 280 : (player.comboStep === 2 ? 240 : 140));
+        player.vx = player.facing * (type === 'heavy' ? 300 : (player.comboStep === 2 ? 245 : 155));
         if (type === 'heavy') AudioSys.heavy(); else AudioSys.slash();
-        const reach = (type === 'heavy' ? 108 : (player.comboStep === 2 ? 96 : 78)) + (isSword ? 20 : 0);
+        const reach = (type === 'heavy' ? 116 : (player.comboStep === 2 ? 102 : 84)) + (isSword ? 20 : 0);
         const dmg = type === 'heavy' ? Math.round(baseAtk * 1.9) : (player.comboStep === 2 ? Math.round(baseAtk * 1.35) : baseAtk);
-        const arcCol = player.comboStep === 1 ? ch.accent : ch.energy;
+        const arcCol = type === 'heavy' ? ch.accent : (player.comboStep === 1 ? ch.accent : ch.energy);
+        const sx = player.x + player.w / 2 + player.facing * 24;
+        const sy = player.y + player.h * 0.44;
         slashArcs.push({
-          x: player.x + player.w / 2 + player.facing * 20,
-          y: player.y + player.h * 0.44,
-          facing: player.facing,
-          r: (type === 'heavy' ? 54 : (player.comboStep === 2 ? 48 : 38)) + (isSword ? 10 : 0),
-          step: player.comboStep,
+          x: sx, y: sy, facing: player.facing,
+          r: (type === 'heavy' ? 60 : (player.comboStep === 2 ? 52 : 42)) + (isSword ? 10 : 0),
+          step: type === 'heavy' ? 2 : player.comboStep,
           color: arcCol,
-          life: 0.18, maxLife: 0.18
+          life: 0.22, maxLife: 0.22
         });
+        if (type === 'heavy') {
+          slashArcs.push({ x: sx + player.facing * 8, y: sy, facing: player.facing, r: 44, step: 1, color: '#fef08a', life: 0.18, maxLife: 0.18 });
+          spawnParticles(sx + player.facing * 22, sy, ch.accent, 14, 240);
+        }
         hitTargets({ x: player.facing > 0 ? player.x + player.w - 6 : player.x + 6 - reach, y: player.y - 4, w: reach, h: player.h + 8 }, dmg, type === 'heavy' ? 22 : 11, arcCol);
       }
 
       function hitTargets(box, dmg, stag, color) {
+        let anyHit = false;
         enemies.forEach(e => {
           if (rectsOverlap(box, e)) {
-            e.hp -= dmg; e.hitFlash = 0.14;
-            e.vx = (player.mode === 'MECH_COMBAT' ? mech.facing : player.facing) * 190;
-            AudioSys.hit(); world.shake = Math.max(world.shake, 5); world.hitStop = 0.035;
-            spawnParticles(e.x + e.w / 2, e.y + e.h / 2, color, 10);
-            addFloatText(e.x + e.w / 2, e.y, `-${dmg}`, color);
+            anyHit = true;
+            const bonus = (e.riftMarked && color === '#f97316') ? Math.round(dmg * 0.35) : 0;
+            if (color === '#38bdf8') e.riftMarked = 3.5;
+            else if (bonus > 0) { e.riftMarked = 0; addFloatText(e.x + e.w / 2, e.y - 16, 'ECLIPSE SYNC!', '#38bdf8'); }
+            const totalDmg = dmg + bonus;
+            e.hp -= totalDmg; e.hitFlash = 0.14;
+            e.vx = (player.mode === 'MECH_COMBAT' ? mech.facing : player.facing) * 195;
+            AudioSys.hit(); world.shake = Math.max(world.shake, 5); world.hitStop = 0.032;
+            spawnParticles(e.x + e.w / 2, e.y + e.h / 2, color, 11);
+            addFloatText(e.x + e.w / 2, e.y, `-${totalDmg}`, color);
           }
         });
         if (boss && boss.hp > 0 && rectsOverlap(box, boss)) {
+          anyHit = true;
           const finalDmg = Math.round(dmg * (boss.staggered > 0 ? 1.5 : 1));
           boss.hp = Math.max(0, boss.hp - finalDmg);
           boss.hitFlash = 0.12;
@@ -2104,10 +2162,18 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
               addFloatText(boss.x + boss.w / 2, boss.y - 20, 'STAGGERED!', '#facc15');
             }
           }
-          AudioSys.hit(); world.shake = Math.max(world.shake, 7); world.hitStop = 0.045;
+          AudioSys.hit(); world.shake = Math.max(world.shake, 7); world.hitStop = 0.042;
           spawnParticles(boss.x + boss.w / 2, boss.y + boss.h * 0.45, color, 14);
           addFloatText(boss.x + boss.w / 2, boss.y + 10, `-${finalDmg}`, boss.staggered > 0 ? '#facc15' : color);
           checkBossTransitions();
+        }
+        if (anyHit) {
+          player.riftCharge = Math.min(100, player.riftCharge + 14);
+          if (player.riftCharge >= 100 && player.ascendTimer <= 0) {
+            player.ascendTimer = 8.0; player.riftCharge = 0;
+            spawnShockwave(player.x + player.w / 2, player.y + player.h / 2, 110, '#38bdf8', '#f97316', 0.4);
+            addFloatText(player.x + 16, player.y - 24, 'RIFTBLADE ASCENSION!', '#fbbf24');
+          }
         }
       }
 
@@ -2132,11 +2198,14 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         if (!mech.active) return;
         if (player.mode === 'ON_FOOT') {
           if (Math.abs((player.x + player.w / 2) - (mech.x + 50)) > 150) return;
-          player.mode = 'ENTERING_MECH'; mech.stateTimer = 0.75; AudioSys.mechOn();
-          showBanner('MECH SYSTEMS ONLINE', 'VAYRUKA REACTOR ENGAGED'); world.targetZoom = 0.78;
+          mech.entryStartX = player.x + player.w / 2;
+          mech.entryStartY = player.y + player.h / 2;
+          player.mode = 'ENTERING_MECH'; mech.stateTimer = 1.0; AudioSys.mechOn();
+          showBanner('COCKPIT SEQUENCE INITIATED', 'VAYRUKA SYSTEMS ONLINE'); world.targetZoom = 0.80;
         } else if (player.mode === 'MECH_COMBAT') {
           player.mode = 'EXITING_MECH'; mech.stateTimer = 0.55;
-          player.x = mech.x + 35; player.y = mech.y + 60; player.vy = -260; world.targetZoom = 1.15;
+          player.x = mech.x + 35; player.y = mech.y + 40; player.vy = -310; world.targetZoom = 1.15;
+          spawnShockwave(mech.x + 53, mech.y + 52, 85, '#22d3ee', null, 0.3);
         }
       }
 
@@ -2227,13 +2296,26 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
           slashArcs[i].life -= dt;
           if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
         }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          shockwaves[i].life -= dt;
+          if (shockwaves[i].life <= 0) shockwaves.splice(i, 1);
+        }
+        player.ascendTimer = Math.max(0, player.ascendTimer - dt);
         player.invuln = Math.max(0, player.invuln - dt);
         player.dashCd = Math.max(0, player.dashCd - dt);
         player.mp = Math.min(player.maxMp, player.mp + dt * 4);
         if (mech.active) mech.energy = Math.min(mech.maxEnergy, mech.energy + dt * 5.5);
 
-        if (player.mode === 'ENTERING_MECH') { mech.stateTimer -= dt; if (mech.stateTimer <= 0) player.mode = 'MECH_COMBAT'; }
-        else if (player.mode === 'EXITING_MECH') { mech.stateTimer -= dt; if (mech.stateTimer <= 0) player.mode = 'ON_FOOT'; }
+        if (player.mode === 'ENTERING_MECH') {
+          const prevT = mech.stateTimer;
+          mech.stateTimer -= dt;
+          if (prevT > 0.22 && mech.stateTimer <= 0.22) {
+            spawnShockwave(mech.x + 53, mech.y + 48, 120, '#22d3ee', '#fbbf24', 0.35);
+            spawnParticles(mech.x + 53, mech.y + 48, '#22d3ee', 20, 260);
+            world.shake = 6;
+          }
+          if (mech.stateTimer <= 0) player.mode = 'MECH_COMBAT';
+        } else if (player.mode === 'EXITING_MECH') { mech.stateTimer -= dt; if (mech.stateTimer <= 0) player.mode = 'ON_FOOT'; }
 
         if (justPressed.mech) { if (mech.active && (player.mode === 'MECH_COMBAT' || Math.abs((player.x + player.w / 2) - (mech.x + 50)) < 150)) toggleMech(); else performAttack('skill'); }
         if (justPressed.attack) performAttack('light');
@@ -2299,6 +2381,8 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
           const e = enemies[i];
           e.hitFlash = Math.max(0, e.hitFlash - dt); e.atkCd -= dt; e.shotCd -= dt;
           e.evadeCd = Math.max(0, (e.evadeCd || 0) - dt);
+          e.atkAnim = Math.max(0, (e.atkAnim || 0) - dt);
+          e.riftMarked = Math.max(0, (e.riftMarked || 0) - dt);
           const flankOffset = (i % 2 === 0 ? 1 : -1) * 46;
           const dx = (predX + flankOffset) - (e.x + e.w / 2);
 
@@ -2313,7 +2397,7 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
           } else e.vx *= 0.85;
 
           e.x = Math.max(20, Math.min(world.width - e.w - 20, e.x + e.vx * dt));
-          if (rectsOverlap(e, targetBox) && e.atkCd <= 0) { e.atkCd = 0.78; damagePlayer(e.dmg); }
+          if (rectsOverlap(e, targetBox) && e.atkCd <= 0) { e.atkCd = 0.78; e.atkAnim = 0.25; damagePlayer(e.dmg); }
 
           // Predictive lead shot (angles upward if player is airborne / jumping often)
           if (e.shotCd <= 0 && Math.abs(targetX - (e.x + e.w / 2)) > 120 && Math.abs(targetX - (e.x + e.w / 2)) < 520) {
@@ -2391,6 +2475,7 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
 
         if (boss && boss.hp > 0) {
           boss.hitFlash = Math.max(0, boss.hitFlash - dt);
+          boss.atkAnim = Math.max(0, (boss.atkAnim || 0) - dt);
           if (boss.staggered > 0) boss.staggered -= dt;
           else {
             boss.aiTimer -= dt;
@@ -2400,8 +2485,37 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
               boss.telegraph -= dt;
               if (boss.telegraph <= 0) {
                 boss.aiState = 'ATTACK';
-                // Pattern Prediction: punish repeated player attacks or dash/jump habits
-                if (aiBrain.spamCount >= 3 && Math.abs(dx) < 220) {
+                boss.atkAnim = 0.35;
+                if (boss.type === 'voranth') {
+                  if (boss.phase === 1) {
+                    // Phase 1: Phase Shift + Data Surge + Reality Hack
+                    if (Math.abs(dx) > 220) {
+                      spawnParticles(bx, boss.y + boss.h * 0.5, '#38bdf8', 16, 220);
+                      boss.x = Math.max(80, Math.min(world.width - boss.w - 40, targetX - boss.facing * 120));
+                      addFloatText(boss.x + boss.w / 2, boss.y - 14, 'PHASE SHIFT!', '#38bdf8');
+                    }
+                    AudioSys.plasma();
+                    for (let k = -1; k <= 1; k++) {
+                      projectiles.push({ fromPlayer: false, shape: 'spell', x: boss.x + boss.w / 2, y: boss.y + boss.h * 0.42, vx: boss.facing * 490, vy: k * 75, r: 12, dmg: 26, color: '#60a5fa', life: 2.2 });
+                    }
+                  } else if (boss.phase === 2) {
+                    // Phase 2: Nexus Slash + Soul Drain
+                    AudioSys.heavy(); world.shake = 10;
+                    boss.vx = boss.facing * 520;
+                    slashArcs.push({ x: bx + boss.facing * 40, y: boss.y + boss.h * 0.45, facing: boss.facing, r: 95, step: 2, color: '#f43f5e', life: 0.25, maxLife: 0.25 });
+                    projectiles.push({ fromPlayer: false, shape: 'wave', x: bx + boss.facing * 35, y: boss.y + boss.h * 0.45, vx: boss.facing * 560, vy: 0, r: 24, dmg: 34, color: '#f43f5e', life: 1.9 });
+                    if (rectsOverlap(boss, targetBox)) damagePlayer(36);
+                  } else {
+                    // Phase 3: Chaos Burst & Devour Realm
+                    AudioSys.roar(); world.shake = 12;
+                    spawnShockwave(bx, boss.y + boss.h * 0.5, 190, '#f43f5e', '#1e1b4b', 0.45);
+                    for (let k = 0; k < 6; k++) {
+                      const ang = (k / 6) * Math.PI * 2;
+                      projectiles.push({ fromPlayer: false, shape: 'spell', x: bx, y: boss.y + boss.h * 0.45, vx: Math.cos(ang) * 410, vy: Math.sin(ang) * 260, r: 13, dmg: 32, color: '#f43f5e', life: 2.0 });
+                    }
+                    if (rectsOverlap(boss, targetBox)) damagePlayer(48);
+                  }
+                } else if (aiBrain.spamCount >= 3 && Math.abs(dx) < 220) {
                   aiBrain.spamCount = 0;
                   boss.x = Math.max(80, Math.min(world.width - boss.w - 40, predX + boss.facing * 120));
                   addFloatText(boss.x + boss.w / 2, boss.y - 12, 'PATTERN READ!', '#f43f5e');
@@ -2411,6 +2525,7 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
                   }
                 } else if (Math.abs(dx) < 260) {
                   boss.vx = boss.facing * 540; world.shake = 10; AudioSys.heavy();
+                  slashArcs.push({ x: bx + boss.facing * 35, y: boss.y + boss.h * 0.45, facing: boss.facing, r: 78, step: 2, color: boss.color, life: 0.22, maxLife: 0.22 });
                   if (rectsOverlap(boss, targetBox)) damagePlayer(boss.phase === 3 ? 52 : 34);
                 } else {
                   AudioSys.plasma();
@@ -2499,87 +2614,225 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         }
       }
 
-      // ==================== RENDERING ====================
-      function drawHeroSprite(c, cx, cy, scale, facing, ch, moving, atk, ghost) {
+      // ==================== RENDERING (ANIME 2D ACTION RPG) ====================
+      function drawAnimeBlade(c, len, col, glowCol, isEmber) {
+        c.save();
+        c.shadowColor = glowCol;
+        c.shadowBlur = 14;
+        // Hilt & Crossguard
+        c.fillStyle = '#0f172a';
+        c.fillRect(-7, -2.5, 9, 5);
+        c.fillStyle = '#fbbf24';
+        c.fillRect(0, -5.5, 3, 11);
+        // Glowing Energy Edge
+        const bg = c.createLinearGradient(2, 0, len, 0);
+        bg.addColorStop(0, '#ffffff');
+        bg.addColorStop(0.28, col);
+        bg.addColorStop(1, glowCol);
+        c.fillStyle = bg;
+        c.beginPath();
+        c.moveTo(2, -3.5);
+        c.lineTo(len - 8, -2.2);
+        c.lineTo(len, 0);
+        c.lineTo(len - 8, 2.6);
+        c.lineTo(2, 3.5);
+        c.closePath();
+        c.fill();
+        // Inner bright core
+        c.fillStyle = 'rgba(255,255,255,0.85)';
+        c.beginPath();
+        c.moveTo(4, -1.1);
+        c.lineTo(len - 6, 0);
+        c.lineTo(4, 1.1);
+        c.closePath();
+        c.fill();
+        if (isEmber) {
+          const t = performance.now() * 0.015;
+          c.fillStyle = 'rgba(253, 224, 71, 0.75)';
+          c.beginPath();
+          c.arc(len * 0.55 + Math.sin(t) * 4, -3.5, 2.2, 0, Math.PI * 2);
+          c.arc(len * 0.78, 3.2 + Math.cos(t * 1.3) * 1.5, 1.8, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawHeroSprite(c, cx, cy, scale, facing, ch, moving, atk, ghost, opts = {}) {
         const t = performance.now() * 0.001;
-        const stride = moving ? Math.sin(t * 16) * 10 : 0;
-        const bob = moving ? Math.abs(Math.cos(t * 16)) * 2.5 : Math.sin(t * 3) * 1.2;
+        const dashing = !!opts.dashing;
+        const airborne = !!opts.airborne;
+        const atkType = opts.atkType || 'light';
+        const atkP = opts.atkProgress || 0;
+        const comboStep = opts.comboStep || 0;
+        const ascended = !!opts.ascended;
+
+        const stride = dashing ? 14 : (moving ? Math.sin(t * 17) * 12 : 0);
+        const bob = dashing ? 3 : (airborne ? -2 : (moving ? Math.abs(Math.cos(t * 17)) * 3.2 : Math.sin(t * 3.4) * 1.5));
 
         c.save();
         c.translate(cx, cy + bob);
         c.scale(facing * scale, scale);
-        // Martial-arts forward combat lean during attacks/dash
-        if (atk) c.rotate(0.18); else if (moving) c.rotate(0.08);
 
-        // Flowing Cel-Shaded Anime Cape / Scarf with Luminous Rim
-        const capeGrad = c.createLinearGradient(-44, -18, -6, 12);
-        capeGrad.addColorStop(0, ghost ? ch.energy : (ch.id === 'aruvex' ? '#ef4444' : ch.accent));
-        capeGrad.addColorStop(1, ghost ? ch.energy : (ch.id === 'aruvex' ? '#7f1d1d' : ch.primary));
-        c.fillStyle = capeGrad;
-        c.strokeStyle = '#090d16'; c.lineWidth = 1.6;
-        c.beginPath();
-        c.moveTo(-4, -16);
-        c.quadraticCurveTo(-28 - Math.sin(t * 8) * 5, -20, -44, -6 + Math.cos(t * 8) * 5);
-        c.quadraticCurveTo(-28, 2, -10, -2);
-        c.closePath();
-        c.fill(); c.stroke();
-
-        // Articulated Anime Legs + Metallic Knee Armor
-        c.lineWidth = 6.5; c.lineCap = 'round'; c.strokeStyle = ghost ? ch.energy : '#0f172a';
-        c.beginPath(); c.moveTo(-5, 11); c.lineTo(-7 - stride, 30); c.moveTo(5, 11); c.lineTo(7 + stride, 30); c.stroke();
-        c.fillStyle = ghost ? ch.energy : '#fbbf24';
-        c.beginPath(); c.arc(-6 - stride * 0.6, 20, 3.2, 0, Math.PI * 2); c.arc(6 + stride * 0.6, 20, 3.2, 0, Math.PI * 2); c.fill();
-
-        // Cel-Shaded Armor Torso + Metallic Trim + Glowing Core
-        c.fillStyle = ghost ? ch.energy : ch.primary;
-        c.strokeStyle = '#090d16'; c.lineWidth = 1.8;
-        c.beginPath(); c.roundRect(-11, -15, 22, 28, 6); c.fill(); c.stroke();
-        c.fillStyle = ghost ? '#fff' : '#0284c7';
-        c.fillRect(-10, 5, 20, 7);
-        c.fillStyle = '#fbbf24'; c.fillRect(-10, 3, 20, 2);
-        c.fillStyle = ch.energy; c.shadowColor = ch.energy; c.shadowBlur = 8;
-        c.beginPath(); c.arc(0, -5, 3.5, 0, Math.PI * 2); c.fill();
-        c.shadowBlur = 0;
-
-        // Back Hand Anime Energy Blade
-        c.save(); c.translate(-8, -2); c.rotate(atk ? -1.1 : -2.35);
-        c.fillStyle = ch.energy; c.shadowColor = ch.energy; c.shadowBlur = 14;
-        c.beginPath(); c.moveTo(0, -3); c.lineTo(36, 0); c.lineTo(0, 3); c.closePath(); c.fill();
-        c.shadowBlur = 0; c.restore();
-
-        // Anime Head, Mask, Spiky Hair & Glowing Eyes/Goggles
-        c.fillStyle = ghost ? ch.energy : ch.skin;
-        c.strokeStyle = '#090d16'; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(0, -23, 9.2, 0, Math.PI * 2); c.fill(); c.stroke();
-        if (ch.id === 'aruvex' || ch.id === 'rekha' || ch.id === 'aiketzo') {
-          c.fillStyle = '#0f172a';
-          c.beginPath(); c.roundRect(-6, -22, 15, 8, 2); c.fill();
+        // Riftblade Ascension Aura (Blue + Orange twin energy flames)
+        if (ascended && !ghost) {
+          c.save();
+          const aGrad = c.createRadialGradient(0, -4, 4, 0, -4, 44);
+          aGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+          aGrad.addColorStop(0.55, 'rgba(249, 115, 22, 0.22)');
+          aGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          c.fillStyle = aGrad;
+          c.beginPath(); c.arc(0, -4, 44 + Math.sin(t * 14) * 4, 0, Math.PI * 2); c.fill();
+          c.restore();
         }
+
+        // Dash speed cone & streaks
+        if (dashing && !ghost) {
+          c.save();
+          c.strokeStyle = ch.energy;
+          c.lineWidth = 2.5;
+          c.globalAlpha = 0.75;
+          for (let k = -2; k <= 2; k++) {
+            c.beginPath();
+            c.moveTo(-10 - Math.abs(k) * 6, k * 9 - 4);
+            c.lineTo(-56 - Math.abs(k) * 12, k * 10 - 4);
+            c.stroke();
+          }
+          c.restore();
+        }
+
+        // Dynamic forward combat lean
+        if (dashing) c.rotate(0.36);
+        else if (atk) c.rotate(0.22 - atkP * 0.08);
+        else if (moving) c.rotate(0.11);
+
+        // ---- Multi-Segment Flowing Crimson Anime Scarf / Cape ----
+        const scarfCol1 = ghost ? ch.energy : (ch.id === 'aruvex' ? '#ef4444' : ch.accent);
+        const scarfCol2 = ghost ? ch.energy : (ch.id === 'aruvex' ? '#991b1b' : ch.primary);
+        const scarfLen = dashing ? 56 : (moving ? 48 : 38);
+        const wave1 = Math.sin(t * (moving || dashing ? 18 : 6)) * (moving ? 6 : 4);
+        const wave2 = Math.cos(t * (moving || dashing ? 16 : 5) + 1.1) * (moving ? 8 : 5);
+        c.save();
+        const scGrad = c.createLinearGradient(-4, -16, -scarfLen, 6);
+        scGrad.addColorStop(0, scarfCol1);
+        scGrad.addColorStop(1, scarfCol2);
+        c.fillStyle = scGrad;
+        c.strokeStyle = ghost ? ch.energy : '#450a0a';
+        c.lineWidth = 1.4;
+        // Upper flowing tail
+        c.beginPath();
+        c.moveTo(-2, -16);
+        c.bezierCurveTo(-scarfLen * 0.4, -22 + wave1, -scarfLen * 0.75, -14 + wave2, -scarfLen, -20 + wave2 * 1.2);
+        c.bezierCurveTo(-scarfLen * 0.75, -6 + wave2, -scarfLen * 0.38, -8 + wave1, -6, -8);
+        c.closePath();
+        c.fill(); if (!ghost) c.stroke();
+        // Lower secondary ribbon
+        c.beginPath();
+        c.moveTo(-4, -12);
+        c.bezierCurveTo(-scarfLen * 0.35, -10 - wave1 * 0.6, -scarfLen * 0.65, 2 + wave2 * 0.8, -scarfLen * 0.86, 6 + wave1);
+        c.bezierCurveTo(-scarfLen * 0.55, 8 + wave2 * 0.5, -scarfLen * 0.28, -2, -7, -4);
+        c.closePath();
+        c.fill(); if (!ghost) c.stroke();
+        c.restore();
+
+        // ---- Articulated Two-Joint Legs + Armored Boots ----
+        const drawLeg = (hipX, footX, footY, isFront) => {
+          const kneeX = (hipX + footX) * 0.5 + 3;
+          const kneeY = (10 + footY) * 0.5 - 1;
+          c.strokeStyle = ghost ? ch.energy : (isFront ? '#1e293b' : '#0f172a');
+          c.lineWidth = 5.8; c.lineCap = 'round'; c.lineJoin = 'round';
+          c.beginPath(); c.moveTo(hipX, 10); c.lineTo(kneeX, kneeY); c.lineTo(footX, footY); c.stroke();
+          if (!ghost) {
+            c.fillStyle = '#fbbf24';
+            c.beginPath(); c.arc(kneeX, kneeY, 2.8, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#0f172a';
+            c.beginPath(); c.roundRect(footX - 3, footY - 3, 9, 5, 2); c.fill();
+          }
+        };
+        const backFootY = airborne ? 25 : 30 - Math.max(0, -stride) * 0.25;
+        const frontFootY = airborne ? 22 : 30 - Math.max(0, stride) * 0.25;
+        drawLeg(-4, -6 - stride, backFootY, false);
+
+        // ---- Back Arm & Weapon (Azure Riftblade on Aruvex) ----
+        let backAng = moving ? -2.45 - Math.sin(t * 17) * 0.25 : -2.25;
+        if (atk) {
+          if (atkType === 'skill') backAng = -0.3 + atkP * 1.4;
+          else if (atkType === 'light' && comboStep !== 1) backAng = -2.6 + atkP * 3.4;
+          else backAng = -1.7;
+        }
+        c.save(); c.translate(-7, -4); c.rotate(backAng);
+        if (ch.type === 'dual' || ch.type === 'sword') {
+          drawAnimeBlade(c, 36, ghost ? ch.energy : ch.energy, ch.energy, false);
+        }
+        c.restore();
+
+        // Front leg
+        drawLeg(4, 6 + stride, frontFootY, true);
+
+        // ---- Tactical Torso, Waist Sash & Glowing Core ----
+        c.fillStyle = ghost ? ch.energy : ch.primary;
+        c.strokeStyle = ghost ? ch.energy : '#090d16'; c.lineWidth = 1.6;
+        c.beginPath(); c.roundRect(-10, -15, 20, 27, 5); c.fill(); if (!ghost) c.stroke();
+        if (!ghost) {
+          // Scarf collar wrap around neck/shoulders
+          c.fillStyle = ch.id === 'aruvex' ? '#dc2626' : ch.accent;
+          c.beginPath(); c.roundRect(-11, -17, 22, 6, 3); c.fill();
+          // Utility belt & waist sash
+          c.fillStyle = '#78350f'; c.fillRect(-10, 4, 20, 4);
+          c.fillStyle = '#fbbf24'; c.fillRect(-2, 3.5, 5, 5);
+          c.fillStyle = ch.id === 'aruvex' ? '#0284c7' : ch.accent;
+          c.beginPath(); c.moveTo(-9, 8); c.lineTo(9, 8); c.lineTo(6, 15); c.lineTo(-11, 16); c.closePath(); c.fill();
+          // Glowing chest emblem
+          c.fillStyle = ch.energy; c.shadowColor = ch.energy; c.shadowBlur = 8;
+          c.beginPath(); c.arc(2, -5, 3, 0, Math.PI * 2); c.fill();
+          c.shadowBlur = 0;
+        }
+
+        // ---- Anime Head, Mask, Spiky Hair & Goggles ----
+        c.fillStyle = ghost ? ch.energy : ch.skin;
+        c.strokeStyle = ghost ? ch.energy : '#090d16'; c.lineWidth = 1.4;
+        c.beginPath(); c.arc(0, -24, 9.2, 0, Math.PI * 2); c.fill(); if (!ghost) c.stroke();
+        if (!ghost && (ch.id === 'aruvex' || ch.id === 'rekha' || ch.id === 'aiketzo')) {
+          c.fillStyle = '#0f172a';
+          c.beginPath(); c.roundRect(-5, -23, 14, 7.5, 2); c.fill();
+        }
+        // Spiky anime hair silhouette
         c.fillStyle = ghost ? ch.energy : ch.hair;
         c.beginPath();
-        c.moveTo(-12, -25); c.lineTo(-15, -33); c.lineTo(-7, -30); c.lineTo(-4, -39);
-        c.lineTo(2, -32); c.lineTo(9, -38); c.lineTo(10, -28); c.lineTo(13, -25);
-        c.closePath(); c.fill(); c.stroke();
-        if (ch.id === 'aruvex') {
-          c.fillStyle = '#f97316'; c.beginPath(); c.roundRect(-3, -31, 10, 4.5, 1.5); c.fill();
-          c.fillStyle = '#fef08a'; c.fillRect(0, -30, 5, 2.5);
-        } else if (ch.id === 'penshan') {
-          c.fillStyle = ch.primary; c.fillRect(-16, -34, 32, 4); c.fillRect(-9, -41, 18, 8);
+        c.moveTo(-12, -25); c.lineTo(-16, -33); c.lineTo(-8, -31); c.lineTo(-5, -40);
+        c.lineTo(1, -33); c.lineTo(8, -39); c.lineTo(9, -31); c.lineTo(15, -31); c.lineTo(10, -25);
+        c.closePath(); c.fill(); if (!ghost) c.stroke();
+        if (!ghost) {
+          if (ch.id === 'aruvex') {
+            c.fillStyle = '#ea580c'; c.beginPath(); c.roundRect(-3, -32, 11, 4.8, 1.5); c.fill();
+            c.fillStyle = '#fef08a'; c.fillRect(1, -31, 5, 2.6);
+          } else if (ch.id === 'penshan') {
+            c.fillStyle = ch.primary; c.fillRect(-16, -35, 32, 4); c.fillRect(-9, -42, 18, 8);
+          }
+          c.fillStyle = ch.energy; c.shadowColor = ch.energy; c.shadowBlur = 7;
+          c.fillRect(3, -26, 5.5, 2.6); c.shadowBlur = 0;
         }
-        c.fillStyle = ch.energy; c.shadowColor = ch.energy; c.shadowBlur = 6;
-        c.fillRect(3, -25, 5.5, 2.8); c.shadowBlur = 0;
 
-        // Front Hand Weapon + Anime Slash Arc
-        c.save(); c.translate(8, -2); c.rotate(atk ? 0.95 : 0.42);
+        // ---- Front Arm & Weapon (Ember Fang on Aruvex) ----
+        let frontAng = moving ? 0.45 + Math.sin(t * 17) * 0.25 : 0.36;
+        if (atk) {
+          if (atkType === 'heavy') frontAng = -1.6 + atkP * 2.9;
+          else if (atkType === 'skill') frontAng = -1.2 + atkP * 2.2;
+          else frontAng = -1.1 + atkP * 2.1;
+        }
+        c.save(); c.translate(7, -3); c.rotate(frontAng);
         const fc = ch.id === 'aruvex' ? '#f97316' : ch.energy;
-        c.fillStyle = fc; c.shadowColor = fc; c.shadowBlur = 14;
-        if (ch.type === 'chakra') { c.strokeStyle = fc; c.lineWidth = 3.5; c.beginPath(); c.arc(16, 0, 11, 0, Math.PI * 2); c.stroke(); }
-        else if (ch.type === 'bow') { c.strokeStyle = ch.accent; c.lineWidth = 3; c.beginPath(); c.arc(6, 0, 16, -1.4, 1.4); c.stroke(); }
-        else if (ch.type === 'staff') { c.fillStyle = '#e2e8f0'; c.fillRect(-2, -1.5, 32, 3); c.fillStyle = fc; c.beginPath(); c.arc(30, 0, 5.5, 0, Math.PI * 2); c.fill(); }
-        else { c.beginPath(); c.moveTo(0, -3.5); c.lineTo(38, 0); c.lineTo(0, 3.5); c.closePath(); c.fill(); }
-        if (atk && !ghost) {
-          c.strokeStyle = fc; c.lineWidth = 4;
-          c.beginPath(); c.arc(10, 0, 34, -0.9, 0.9); c.stroke();
+        if (ch.type === 'chakra') {
+          c.strokeStyle = fc; c.lineWidth = 3.5; c.shadowColor = fc; c.shadowBlur = 12;
+          c.beginPath(); c.arc(16, 0, 11, 0, Math.PI * 2); c.stroke();
+        } else if (ch.type === 'bow') {
+          c.strokeStyle = ch.accent; c.lineWidth = 3; c.shadowColor = ch.accent; c.shadowBlur = 10;
+          c.beginPath(); c.arc(6, 0, 16, -1.4, 1.4); c.stroke();
+        } else if (ch.type === 'staff') {
+          c.fillStyle = '#e2e8f0'; c.fillRect(-2, -1.5, 32, 3);
+          c.fillStyle = fc; c.shadowColor = fc; c.shadowBlur = 12;
+          c.beginPath(); c.arc(30, 0, 5.5, 0, Math.PI * 2); c.fill();
+        } else {
+          drawAnimeBlade(c, 38, ghost ? ch.energy : fc, fc, ch.id === 'aruvex');
         }
         c.shadowBlur = 0; c.restore();
 
@@ -2591,14 +2844,40 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         ctx.save();
         ctx.scale(DPR, DPR);
         const st = STAGES[world.stageIdx];
+        const t = performance.now() * 0.001;
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, st.skyTop); sky.addColorStop(1, st.skyBot);
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        // Parallax Distant Floating Islands & Celestial Sun/Eclipse Rose Window
+        ctx.save();
+        const sunX = W * 0.66 - world.camX * 0.08;
+        const sunY = H * 0.34;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 150);
+        sunGrad.addColorStop(0, st.accent);
+        sunGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.22)');
+        sunGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 150, 0, Math.PI * 2); ctx.fill();
+        // Stained-glass / Arcane Celestial Seal
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 78, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sunX, sunY, 54, 0, Math.PI * 2); ctx.stroke();
+        for (let r = 0; r < 8; r++) {
+          const a = (r / 8) * Math.PI * 2 + t * 0.08;
+          ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * 26, sunY + Math.sin(a) * 26);
+          ctx.lineTo(sunX + Math.cos(a) * 78, sunY + Math.sin(a) * 78); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Distant Parallax Castle Arches & Floating Spires
+        ctx.fillStyle = 'rgba(5, 8, 22, 0.35)';
         for (let i = 0; i < 8; i++) {
-          const px = ((i * 340 - world.camX * 0.25) % (W + 400)) - 200;
-          ctx.beginPath(); ctx.moveTo(px, H); ctx.lineTo(px + 180, H * 0.42); ctx.lineTo(px + 380, H); ctx.fill();
+          const px = ((i * 320 - world.camX * 0.22) % (W + 420)) - 160;
+          ctx.fillRect(px, H * 0.25, 36, H * 0.75);
+          ctx.beginPath();
+          ctx.arc(px + 18, H * 0.38, 120, Math.PI, 0);
+          ctx.lineWidth = 18; ctx.strokeStyle = 'rgba(10, 14, 34, 0.34)'; ctx.stroke();
         }
 
         ctx.save();
@@ -2606,27 +2885,67 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         ctx.scale(world.camZoom, world.camZoom);
         ctx.translate(-world.camX + sx, -world.camY + sy);
 
+        // Background Pillars & Glowing Palace Braziers
+        for (let bx = 180; bx < world.width; bx += 360) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.fillRect(bx - 18, world.groundY - 290, 36, 290);
+          ctx.fillStyle = st.accent; ctx.globalAlpha = 0.22;
+          ctx.fillRect(bx - 4, world.groundY - 260, 8, 220);
+          ctx.globalAlpha = 1;
+          // Brazier Pedestal + Flickering Flame
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(bx + 76, world.groundY - 34, 24, 34);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(bx + 72, world.groundY - 38, 32, 6);
+          const fl = Math.sin(t * 14 + bx) * 4;
+          ctx.save();
+          ctx.shadowColor = '#f97316'; ctx.shadowBlur = 18;
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(bx + 78, world.groundY - 38);
+          ctx.quadraticCurveTo(bx + 88 + fl, world.groundY - 68, bx + 98, world.groundY - 38);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(bx + 88, world.groundY - 44, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
         ctx.fillStyle = st.accent;
         world.ambient.forEach(a => { ctx.globalAlpha = 0.45; ctx.fillRect(a.x, a.y, a.s, a.s); });
         ctx.globalAlpha = 1;
 
-        ctx.fillStyle = st.ground; ctx.fillRect(0, world.groundY, world.width, 400);
-        ctx.fillStyle = st.accent; ctx.fillRect(0, world.groundY, world.width, 4);
-        // Pixel-art stone brick pattern along floor
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        for (let bx = 0; bx < world.width; bx += 32) {
-          ctx.fillRect(bx, world.groundY + 8, 28, 10);
-          ctx.fillRect(bx + 16, world.groundY + 22, 28, 10);
+        // Marble Palace Floor + Polished Mirror Reflections
+        const flGrad = ctx.createLinearGradient(0, world.groundY, 0, world.groundY + 140);
+        flGrad.addColorStop(0, st.ground);
+        flGrad.addColorStop(1, '#030612');
+        ctx.fillStyle = flGrad; ctx.fillRect(0, world.groundY, world.width, 400);
+        ctx.fillStyle = st.accent; ctx.fillRect(0, world.groundY, world.width, 3.5);
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        for (let bx = 0; bx < world.width; bx += 48) {
+          ctx.fillRect(bx, world.groundY + 8, 42, 10);
+          ctx.fillRect(bx + 24, world.groundY + 22, 42, 10);
         }
-        // Polished Marble Floor Reflection under Hero
-        if (player.mode === 'ON_FOOT') {
-          ctx.save(); ctx.globalAlpha = 0.22;
-          ctx.fillStyle = CHARACTERS[selectedCharIdx].energy;
-          ctx.beginPath(); ctx.ellipse(player.x + player.w / 2 - 14, world.groundY + 14, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath(); ctx.ellipse(player.x + player.w / 2 + 16, world.groundY + 14, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Real Inverted Floor Reflection for Hero & Blades (matching screenshot!)
+        if (player.mode === 'ON_FOOT' || player.mode === 'EXITING_MECH') {
+          const ch = CHARACTERS[selectedCharIdx];
+          const moving = Math.abs(player.vx) > 25 && player.onGround;
+          const atkP = player.atkTimer > 0 ? 1 - (player.atkTimer / (player.atkDuration || 0.22)) : 0;
+          const distFromGround = Math.max(0, world.groundY - (player.y + player.h));
+          ctx.save();
+          ctx.translate(player.x + player.w / 2, world.groundY + distFromGround + 26);
+          ctx.scale(1, -0.58);
+          ctx.globalAlpha = Math.max(0.06, 0.24 - distFromGround * 0.0012);
+          drawHeroSprite(ctx, 0, 0, 1, player.facing, ch, moving, player.atkTimer > 0, false, {
+            dashing: player.dashTimer > 0,
+            airborne: !player.onGround,
+            atkType: player.atkType,
+            atkProgress: atkP,
+            comboStep: player.comboStep
+          });
           ctx.restore();
         }
+
         world.platforms.forEach(p => { ctx.fillStyle = '#1e293b'; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.fillStyle = st.accent; ctx.fillRect(p.x, p.y, p.w, 3); });
 
         // Ancient Rune Switch
@@ -2673,101 +2992,149 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         if (portal) {
           ctx.save(); ctx.translate(portal.x, portal.y);
           ctx.strokeStyle = portal.active ? '#22d3ee' : '#475569'; ctx.lineWidth = 4;
+          if (portal.active) { ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 18; }
           ctx.beginPath(); ctx.ellipse(0, 0, 26, 48, 0, 0, Math.PI * 2); ctx.stroke();
-          if (portal.active) { ctx.fillStyle = 'rgba(34,211,238,0.25)'; ctx.fill(); }
+          if (portal.active) { ctx.fillStyle = 'rgba(34,211,238,0.28)'; ctx.fill(); }
           ctx.restore();
         }
 
         if (mech.active) drawMech();
 
+        // Entering Mech Phase 2: Aruvex leaps into the open cockpit!
+        if (player.mode === 'ENTERING_MECH') {
+          const p = 1 - Math.max(0, mech.stateTimer);
+          if (p > 0.2 && p < 0.72) {
+            const leapT = (p - 0.2) / 0.52;
+            const targetCX = mech.x + 53;
+            const targetCY = mech.y + 48;
+            const lx = mech.entryStartX + (targetCX - mech.entryStartX) * leapT;
+            const ly = mech.entryStartY + (targetCY - mech.entryStartY) * leapT - Math.sin(leapT * Math.PI) * 58;
+            drawHeroSprite(ctx, lx, ly, 1 - leapT * 0.35, mech.facing, CHARACTERS[selectedCharIdx], false, false, false, { airborne: true });
+          }
+        }
+
         if (player.mode === 'ON_FOOT' || player.mode === 'EXITING_MECH') {
           const ch = CHARACTERS[selectedCharIdx];
           const moving = Math.abs(player.vx) > 25 && player.onGround;
-          player.afterimages.forEach(ai => { ctx.globalAlpha = ai.life * 2.5; drawHeroSprite(ctx, ai.x + player.w / 2, ai.y + player.h / 2, 1, ai.facing, ch, false, false, true); });
+          const atkP = player.atkTimer > 0 ? 1 - (player.atkTimer / (player.atkDuration || 0.22)) : 0;
+          player.afterimages.forEach(ai => {
+            ctx.globalAlpha = ai.life * 2.8;
+            drawHeroSprite(ctx, ai.x + player.w / 2, ai.y + player.h / 2, 1, ai.facing, ch, false, false, true, { dashing: true });
+          });
           ctx.globalAlpha = (player.invuln > 0 && Math.floor(player.invuln * 20) % 2) ? 0.45 : 1;
-          drawHeroSprite(ctx, player.x + player.w / 2, player.y + player.h / 2, 1, player.facing, ch, moving, player.atkTimer > 0, false);
+          drawHeroSprite(ctx, player.x + player.w / 2, player.y + player.h / 2, 1, player.facing, ch, moving, player.atkTimer > 0, false, {
+            dashing: player.dashTimer > 0,
+            airborne: !player.onGround,
+            atkType: player.atkType,
+            atkProgress: atkP,
+            comboStep: player.comboStep,
+            ascended: player.ascendTimer > 0
+          });
           ctx.globalAlpha = 1;
         }
 
         enemies.forEach(e => {
+          const walkBob = Math.abs(e.vx) > 15 ? Math.sin(t * 12 + e.x * 0.05) * 3 : Math.sin(t * 3 + e.x * 0.05) * 1;
+          const lunge = e.atkAnim > 0 ? Math.sin((e.atkAnim / 0.25) * Math.PI) * 10 : 0;
           ctx.save();
-          ctx.translate(e.x + e.w / 2, e.y + e.h / 2);
+          ctx.translate(e.x + e.w / 2 + lunge * e.facing, e.y + e.h / 2 + walkBob);
           ctx.scale(e.facing, 1);
           const ec = e.hitFlash > 0 ? '#ffffff' : e.color;
           ctx.fillStyle = ec;
           if (e.kind === 'bird') {
-            // Winged Gargoyle / Visapaksha
-            ctx.beginPath(); ctx.moveTo(-22, -8); ctx.lineTo(-4, -22); ctx.lineTo(18, -4); ctx.lineTo(0, 16); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-22, -8 + Math.sin(t * 12) * 8); ctx.lineTo(-4, -22); ctx.lineTo(18, -4); ctx.lineTo(0, 16); ctx.closePath(); ctx.fill();
           } else if (e.kind === 'wolf') {
-            // Hellhound / Kalisvana with magma stripes
             ctx.beginPath(); ctx.roundRect(-24, -12, 48, 26, 8); ctx.fill();
             ctx.fillStyle = '#fef08a'; ctx.fillRect(12, -10, 8, 5);
             ctx.fillStyle = '#1e293b'; ctx.fillRect(-18, 12, 8, 14); ctx.fillRect(10, 12, 8, 14);
           } else if (e.kind === 'demon') {
-            // Horned Demon Knight with Axe (like Demon Castle screenshot)
             ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.roundRect(-16, -20, 32, 42, 6); ctx.fill();
             ctx.fillStyle = ec; ctx.fillRect(-14, -16, 28, 10);
-            // Horns
             ctx.beginPath(); ctx.moveTo(-8, -22); ctx.lineTo(-14, -34); ctx.lineTo(-2, -22); ctx.fill();
             ctx.beginPath(); ctx.moveTo(8, -22); ctx.lineTo(14, -34); ctx.lineTo(2, -22); ctx.fill();
-            // Glowing Eye & Axe
             ctx.fillStyle = '#facc15'; ctx.fillRect(4, -18, 7, 4);
-            ctx.fillStyle = '#ef4444'; ctx.fillRect(14, -22, 6, 36);
-            ctx.fillRect(16, -24, 14, 14);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(14, -22, 6, 36); ctx.fillRect(16, -24, 14, 14);
           } else if (e.kind === 'redcap') {
-            // Redcap Goblin (tall red pointed hat + spear)
             ctx.beginPath(); ctx.roundRect(-14, -14, 28, 36, 6); ctx.fill();
             ctx.fillStyle = '#dc2626';
             ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(0, -36); ctx.lineTo(14, -14); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#e2e8f0'; ctx.fillRect(10, -8, 18, 3);
           } else if (e.kind === 'boar') {
-            // Dynabore (explosive glowing nose + white tusks)
             ctx.beginPath(); ctx.roundRect(-22, -16, 44, 34, 10); ctx.fill();
             ctx.fillStyle = '#f8fafc'; ctx.fillRect(14, 4, 10, 5);
             ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(20, -2, 6, 0, Math.PI * 2); ctx.fill();
           } else if (e.kind === 'frog') {
-            // Karpada (Mud Frog + pink tongue)
             ctx.beginPath(); ctx.arc(0, 4, 20, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(8, -12, 5, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#f472b6'; ctx.fillRect(14, 2, 16, 4);
           } else {
-            // Armored Palace Guard / Goblin Warrior w/ Spear & Sun Tower Shield (exact look from screenshot)
-            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-14, 6, 28, 16); // Blue cape
-            ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.roundRect(-14, -20, 28, 36, 6); ctx.fill(); // Silver armor
-            ctx.fillStyle = '#fbbf24'; ctx.fillRect(-16, -20, 32, 7); // Gold pauldrons
-            ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(0, -26, 9, 0, Math.PI * 2); ctx.fill(); // Helm
-            ctx.fillStyle = '#38bdf8'; ctx.fillRect(2, -28, 6, 3); // Visor glow
-            // Tower Shield
+            // Sun Palace Guard (Ornate White/Gold Armor + Plumed Helm + Blue Sun Shield + Halberd)
+            const strideE = Math.abs(e.vx) > 15 ? Math.sin(t * 12) * 5 : 0;
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(-15, 2, 28, 18); // Royal blue cape
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(-8 - strideE, 14, 6, 13); ctx.fillRect(2 + strideE, 14, 6, 13);
+            ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#e2e8f0';
+            ctx.beginPath(); ctx.roundRect(-14, -20, 28, 35, 6); ctx.fill(); // Polished silver-white plate
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(-16, -21, 32, 7); // Gold pauldrons
+            ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(0, -27, 9, 0, Math.PI * 2); ctx.fill(); // Helmet
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(-4, -38, 8, 5); // Gold crest
+            ctx.fillStyle = '#4ade80'; ctx.fillRect(2, -29, 6, 3); // Glowing visor slit
+            // Sun Tower Shield
             ctx.fillStyle = '#1e3a8a'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.roundRect(4, -14, 18, 28, 4); ctx.fill(); ctx.stroke();
-            // Spear
-            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-20, -34, 3, 52);
+            ctx.beginPath(); ctx.roundRect(4, -15, 18, 29, 4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(13, -1, 4.5, 0, Math.PI * 2); ctx.fill();
+            // Halberd / Spear
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-20, -34, 3, 52);
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(-22, -34); ctx.lineTo(-18.5, -45); ctx.lineTo(-15, -34); ctx.closePath(); ctx.fill();
           }
           ctx.restore();
+          // Rift Mark indicator on enemy
+          if (e.riftMarked > 0) {
+            ctx.save(); ctx.translate(e.x + e.w / 2, e.y - 22);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(6, 0); ctx.lineTo(0, 6); ctx.lineTo(-6, 0); ctx.closePath(); ctx.stroke();
+            ctx.restore();
+          }
           ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(e.x, e.y - 12, e.w, 5);
           ctx.fillStyle = '#ef4444'; ctx.fillRect(e.x, e.y - 12, e.w * (e.hp / e.maxHp), 5);
         });
 
         if (boss && boss.hp > 0) drawBoss();
 
-        // Shadow Fight Sweeping Crescent Slash Trails
-        slashArcs.forEach(sa => {
-          c_arc: {
-            ctx.save();
-            ctx.translate(sa.x, sa.y);
-            ctx.scale(sa.facing, 1);
-            ctx.globalAlpha = Math.max(0, sa.life / sa.maxLife);
-            ctx.strokeStyle = sa.color;
-            ctx.shadowColor = sa.color;
-            ctx.shadowBlur = 16;
-            ctx.lineWidth = sa.step === 2 ? 7 : 5;
-            ctx.beginPath();
-            if (sa.step === 1) ctx.arc(0, 0, sa.r, -0.35, 1.45);
-            else if (sa.step === 2) ctx.arc(0, 0, sa.r, -1.35, 1.15);
-            else ctx.arc(0, 0, sa.r, -1.15, 0.75);
-            ctx.stroke();
-            ctx.restore();
+        // Expanding Shockwave Rings (Twin-Star Cataclysm / Mech Online / Voranth Chaos)
+        shockwaves.forEach(sw => {
+          const p = 1 - Math.max(0, sw.life / sw.maxLife);
+          const rad = sw.r + (sw.maxR - sw.r) * p;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - p);
+          ctx.strokeStyle = sw.color; ctx.shadowColor = sw.color; ctx.shadowBlur = 18;
+          ctx.lineWidth = 5 * (1 - p * 0.6);
+          ctx.beginPath(); ctx.arc(sw.x, sw.y, rad, 0, Math.PI * 2); ctx.stroke();
+          if (sw.color2) {
+            ctx.strokeStyle = sw.color2; ctx.shadowColor = sw.color2;
+            ctx.lineWidth = 3 * (1 - p * 0.6);
+            ctx.beginPath(); ctx.arc(sw.x, sw.y, rad * 0.72, 0, Math.PI * 2); ctx.stroke();
           }
+          ctx.restore();
+        });
+
+        // Sweeping Anime Crescent Slash Trails
+        slashArcs.forEach(sa => {
+          ctx.save();
+          ctx.translate(sa.x, sa.y);
+          ctx.scale(sa.facing, 1);
+          ctx.globalAlpha = Math.max(0, sa.life / sa.maxLife);
+          ctx.strokeStyle = sa.color;
+          ctx.shadowColor = sa.color;
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = sa.step === 2 ? 8 : 5.5;
+          ctx.beginPath();
+          if (sa.step === 1) ctx.arc(0, 0, sa.r, -0.45, 1.5);
+          else if (sa.step === 2) ctx.arc(0, 0, sa.r, -1.4, 1.25);
+          else ctx.arc(0, 0, sa.r, -1.2, 0.85);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
         });
 
         projectiles.forEach(p => {
@@ -2778,6 +3145,10 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
             ctx.rotate(Math.atan2(p.vy, p.vx));
             ctx.fillRect(-14, -1.5, 24, 3);
             ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(6, -5); ctx.lineTo(6, 5); ctx.closePath(); ctx.fill();
+          } else if (p.shape === 'plasma') {
+            ctx.rotate(Math.atan2(p.vy, p.vx));
+            ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(3, 0, p.r * 0.8, p.r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
           } else if (p.shape === 'chakra') {
             ctx.rotate(performance.now() * 0.015);
             ctx.lineWidth = 3.5;
@@ -2802,53 +3173,212 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
         ctx.globalAlpha = 1;
 
         ctx.restore();
-        // Shadow Fight Dramatic Edge Vignette
+        // Dramatic Anime Edge Vignette
         const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.28, W * 0.5, H * 0.5, W * 0.72);
         vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(2,4,12,0.48)');
+        vig.addColorStop(1, 'rgba(2,4,12,0.46)');
         ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
         if (world.transAlpha > 0) { ctx.fillStyle = `rgba(4, 6, 16, ${world.transAlpha})`; ctx.fillRect(0, 0, W, H); }
         ctx.restore();
       }
 
+      function drawVayrukaGeometry(c, scale, facing, atkTimer, atkType, online, hatchOpen) {
+        const t = performance.now() * 0.001;
+        c.save();
+        c.scale(facing * scale, scale);
+
+        // Tattered Crimson Waist/Shoulder Scarf
+        const wave = Math.sin(t * 7) * 6;
+        c.fillStyle = '#b91c1c';
+        c.beginPath();
+        c.moveTo(-18, -10);
+        c.quadraticCurveTo(-52, 8 + wave, -68, 44 + wave);
+        c.lineTo(-42, 48 + wave * 0.6);
+        c.quadraticCurveTo(-24, 18, -8, 12);
+        c.closePath();
+        c.fill();
+
+        // Heavy Mecha Legs (White Armor + Navy Frame + Gold Knee Vents)
+        c.fillStyle = '#0f172a'; c.fillRect(-30, 26, 20, 44); c.fillRect(10, 26, 20, 44);
+        c.fillStyle = '#e2e8f0';
+        c.beginPath(); c.roundRect(-33, 28, 24, 24, 4); c.roundRect(9, 28, 24, 24, 4); c.fill();
+        c.fillStyle = '#fbbf24'; c.fillRect(-26, 36, 10, 4); c.fillRect(16, 36, 10, 4);
+
+        // Left Arm (Back): Orange-Gold Plasma Cannon
+        c.save();
+        c.translate(-26, -24);
+        c.rotate(atkTimer > 0 && atkType === 'cannon' ? -0.15 : 0.12);
+        c.fillStyle = '#1e293b'; c.fillRect(-8, -6, 36, 18);
+        c.fillStyle = '#f97316'; c.shadowColor = '#f97316'; c.shadowBlur = 12;
+        c.fillRect(22, -4, 12, 14);
+        c.shadowBlur = 0; c.restore();
+
+        // Armored White & Navy Torso + Shoulder Pauldrons
+        c.fillStyle = '#1e293b';
+        c.beginPath(); c.roundRect(-36, -50, 72, 78, 10); c.fill();
+        c.fillStyle = '#f1f5f9';
+        c.beginPath(); c.roundRect(-32, -44, 64, 44, 6); c.fill();
+        // Shoulder Pauldrons
+        c.fillStyle = '#e2e8f0'; c.strokeStyle = '#fbbf24'; c.lineWidth = 2;
+        c.beginPath(); c.roundRect(-48, -56, 24, 28, 5); c.fill(); c.stroke();
+        c.beginPath(); c.roundRect(24, -56, 24, 28, 5); c.fill(); c.stroke();
+
+        // Cockpit Interior / Hatch Sequence
+        if (hatchOpen > 0.05) {
+          c.fillStyle = '#f97316'; c.shadowColor = '#f97316'; c.shadowBlur = 16;
+          c.beginPath(); c.roundRect(-14, -38, 28, 28, 4); c.fill();
+          c.shadowBlur = 0;
+          // Raised Hatch Armor Plate
+          c.save();
+          c.translate(0, -38);
+          c.rotate(-hatchOpen * 1.15);
+          c.fillStyle = '#cbd5e1'; c.fillRect(-16, -22, 32, 22);
+          c.restore();
+        } else {
+          // Glowing Vayra Core Chest Reactor
+          c.fillStyle = online ? '#22d3ee' : '#0e7490';
+          if (online) { c.shadowColor = '#22d3ee'; c.shadowBlur = 20; }
+          c.beginPath(); c.arc(4, -22, 13, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#e0f2fe';
+          c.beginPath(); c.arc(4, -22, 6, 0, Math.PI * 2); c.fill();
+          c.shadowBlur = 0;
+        }
+
+        // Gundam-Style Head + Gold V-Fin Crest + Cyan Optics
+        c.fillStyle = '#e2e8f0';
+        c.beginPath(); c.roundRect(-16, -74, 32, 22, 5); c.fill();
+        c.fillStyle = '#fbbf24'; // V-Fin Crest
+        c.beginPath(); c.moveTo(0, -72); c.lineTo(-18, -88); c.lineTo(-4, -76); c.lineTo(18, -88); c.lineTo(4, -72); c.fill();
+        c.fillStyle = online ? '#22d3ee' : '#164e63';
+        if (online) { c.shadowColor = '#22d3ee'; c.shadowBlur = 10; }
+        c.fillRect(2, -66, 13, 5);
+        c.shadowBlur = 0;
+
+        // Right Arm (Front): Azure Energy Blade
+        c.save();
+        c.translate(28, -22);
+        const bladeAng = atkTimer > 0 && atkType !== 'cannon' ? 0.95 : 0.12;
+        c.rotate(bladeAng);
+        c.fillStyle = '#334155'; c.fillRect(-4, -8, 32, 16);
+        c.fillStyle = '#38bdf8'; c.shadowColor = '#38bdf8'; c.shadowBlur = 16;
+        c.beginPath();
+        c.moveTo(26, -5); c.lineTo(94, -2); c.lineTo(106, 0); c.lineTo(94, 4); c.lineTo(26, 6); c.closePath(); c.fill();
+        c.fillStyle = '#ffffff'; c.fillRect(28, -1.5, 68, 3);
+        c.shadowBlur = 0; c.restore();
+
+        c.restore();
+      }
+
       function drawMech() {
-        ctx.save(); ctx.translate(mech.x + 53, mech.y + 74); ctx.scale(mech.facing, 1);
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(-34, 32, 22, 42); ctx.fillRect(12, 32, 22, 42);
-        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(-44, -56, 88, 90, 10); ctx.fill();
-        ctx.fillStyle = '#64748b'; ctx.fillRect(-30, -44, 60, 48);
-        ctx.fillStyle = player.mode === 'MECH_COMBAT' ? '#22d3ee' : '#0e7490';
-        ctx.beginPath(); ctx.arc(4, -22, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#475569'; ctx.fillRect(-18, -76, 36, 22);
-        ctx.fillStyle = '#22d3ee'; ctx.fillRect(2, -68, 16, 5);
-        ctx.save(); ctx.translate(32, -24); ctx.rotate(mech.atkTimer > 0 ? 0.78 : 0.08);
-        ctx.fillStyle = '#475569'; ctx.fillRect(-4, -8, 34, 18);
-        if (mech.atkTimer > 0) { ctx.fillStyle = '#22d3ee'; ctx.fillRect(28, -6, 86, 12); }
-        ctx.restore(); ctx.restore();
+        let hatchOpen = 0;
+        if (player.mode === 'ENTERING_MECH') {
+          const p = 1 - Math.max(0, mech.stateTimer);
+          if (p < 0.25) hatchOpen = p / 0.25;
+          else if (p < 0.72) hatchOpen = 1;
+          else if (p < 0.90) hatchOpen = Math.max(0, 1 - (p - 0.72) / 0.18);
+        }
+        const online = player.mode === 'MECH_COMBAT' || (player.mode === 'ENTERING_MECH' && mech.stateTimer < 0.22);
+        ctx.save();
+        ctx.translate(mech.x + 53, mech.y + 74);
+        drawVayrukaGeometry(ctx, 1, mech.facing, mech.atkTimer, mech.atkType, online, hatchOpen);
+        ctx.restore();
+      }
+
+      function drawVoranthGeometry(c, scale, facing, phase, atkAnim, hitFlash) {
+        const t = performance.now() * 0.001;
+        c.save();
+        c.scale(facing * scale, scale);
+        const isP1 = phase === 1;
+        const isP3 = phase === 3;
+        const glowCol = isP1 ? '#38bdf8' : '#f43f5e';
+
+        // Phase 3 Blood Eclipse Halo + Shadow Spikes
+        if (isP3) {
+          c.save();
+          c.strokeStyle = '#f43f5e'; c.lineWidth = 4; c.shadowColor = '#f43f5e'; c.shadowBlur = 22;
+          c.beginPath(); c.arc(0, -18, 62 + Math.sin(t * 6) * 4, 0, Math.PI * 2); c.stroke();
+          c.fillStyle = 'rgba(244, 63, 94, 0.22)'; c.fill();
+          c.restore();
+        }
+
+        // Digital Glitch Cape (Phase 1) or Tattered Crimson Cape (Phase 2-3)
+        c.save();
+        c.fillStyle = hitFlash ? '#ffffff' : (isP1 ? '#1e1b4b' : '#7f1d1d');
+        c.beginPath();
+        c.moveTo(-6, -34);
+        c.quadraticCurveTo(-38, -12 + Math.sin(t * 7) * 6, -54, 42 + Math.cos(t * 6) * 6);
+        c.lineTo(-14, 38);
+        c.closePath();
+        c.fill();
+        if (isP1) {
+          c.fillStyle = '#38bdf8';
+          for (let g = 0; g < 5; g++) {
+            c.fillRect(-38 + (g % 2) * 10, -10 + g * 10 + Math.sin(t * 10 + g) * 3, 7, 4);
+          }
+        }
+        c.restore();
+
+        // Tactical Coat / Demon Armor Torso
+        c.fillStyle = hitFlash ? '#ffffff' : (isP1 ? '#0f172a' : '#1c0b16');
+        c.strokeStyle = glowCol; c.lineWidth = 1.8;
+        c.beginPath(); c.roundRect(-20, -36, 40, 74, 10); c.fill(); c.stroke();
+        // Chest Core Reactor
+        c.fillStyle = glowCol; c.shadowColor = glowCol; c.shadowBlur = 14;
+        c.beginPath(); c.arc(4, -14, isP3 ? 9 : 6, 0, Math.PI * 2); c.fill();
+        c.shadowBlur = 0;
+
+        // Head, Tousled Dark Hair & Iconic VR Visor (Blue Phase 1 -> Crimson Phase 2/3)
+        c.fillStyle = hitFlash ? '#ffffff' : '#d6a37a';
+        c.beginPath(); c.arc(0, -50, 14, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#090d16';
+        c.beginPath();
+        c.moveTo(-16, -52); c.lineTo(-18, -66); c.lineTo(-6, -70); c.lineTo(6, -68); c.lineTo(16, -58); c.lineTo(12, -50);
+        c.closePath(); c.fill();
+        // Glowing Visor
+        c.fillStyle = glowCol; c.shadowColor = glowCol; c.shadowBlur = 12;
+        c.beginPath(); c.roundRect(-2, -55, 17, 7, 2); c.fill();
+        c.shadowBlur = 0;
+
+        // Nexus Reaver Greatsword in Phase 2 & 3
+        if (!isP1) {
+          c.save();
+          c.translate(18, -10);
+          c.rotate(atkAnim > 0 ? 1.1 : 0.28);
+          c.fillStyle = '#f43f5e'; c.shadowColor = '#f43f5e'; c.shadowBlur = 16;
+          c.beginPath();
+          c.moveTo(0, -5); c.lineTo(66, -2); c.lineTo(78, 0); c.lineTo(66, 5); c.lineTo(0, 6);
+          c.closePath(); c.fill();
+          c.fillStyle = '#ffffff'; c.fillRect(6, -1.5, 58, 3);
+          c.shadowBlur = 0; c.restore();
+        }
+        c.restore();
       }
 
       function drawBoss() {
         const t = performance.now() * 0.001;
-        ctx.save(); ctx.translate(boss.x + boss.w / 2, boss.y + boss.h / 2); ctx.scale(boss.facing, 1);
+        ctx.save(); ctx.translate(boss.x + boss.w / 2, boss.y + boss.h / 2);
         if (boss.aiState === 'TELEGRAPH') { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 24; }
+        if (boss.type === 'voranth') {
+          drawVoranthGeometry(ctx, 1.35, boss.facing, boss.phase, boss.atkAnim || 0, boss.hitFlash > 0);
+          ctx.shadowBlur = 0; ctx.restore();
+          return;
+        }
+        ctx.scale(boss.facing, 1);
         const col = boss.hitFlash > 0 ? '#ffffff' : boss.color;
         ctx.fillStyle = col;
         if (boss.type === 'vijra') {
-          // Celestial Dragon Wings
           ctx.beginPath(); ctx.moveTo(-10, -20); ctx.lineTo(-boss.w * 0.8, -boss.h * 0.65 + Math.sin(t * 7) * 14); ctx.lineTo(-boss.w * 0.3, 20); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.roundRect(-boss.w * 0.35, -boss.h * 0.4, boss.w * 0.7, boss.h * 0.8, 16); ctx.fill();
           ctx.fillStyle = '#fef08a'; ctx.fillRect(boss.w * 0.1, -boss.h * 0.34, 24, 9);
         } else if (boss.type === 'vysaka') {
-          // Undead King Halo & Ribcage
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -boss.h * 0.42, 34, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-boss.w * 0.35, -boss.h * 0.38, boss.w * 0.7, boss.h * 0.85, 12); ctx.fill();
           ctx.fillStyle = '#f8fafc'; ctx.fillRect(-boss.w * 0.2, -boss.h * 0.18, boss.w * 0.4, 8);
           ctx.fillStyle = '#f43f5e'; ctx.fillRect(boss.w * 0.25, -boss.h * 0.4, 10, boss.h * 0.9);
         } else if (boss.type === 'raganada') {
-          // Doom Orchestra Halo + Baton
           ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, boss.w * 0.52, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-boss.w * 0.34, -boss.h * 0.4, boss.w * 0.68, boss.h * 0.85, 14); ctx.fill();
         } else if (boss.type === 'nidra') {
-          // Nidra: Eldritch Leviathan with Tentacles & Abyssal Eye
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 8;
           for (let k = -2; k <= 2; k++) {
             ctx.beginPath(); ctx.moveTo(k * 18, 20);
@@ -2858,13 +3388,11 @@ npm install -D @capacitor/clinpm install -D @capacitor/clinpm install -D @capaci
           ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -14, boss.w * 0.36, boss.h * 0.38, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.ellipse(10, -18, 14, 24, 0, 0, Math.PI * 2); ctx.fill();
         } else if (boss.type === 'colossus') {
-          // Agnivraka / Rudra: Ashen Behemoth Wolf with white mane & magma diamond runes
           ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-boss.w * 0.45, -boss.h * 0.38, boss.w * 0.9, boss.h * 0.82, 18); ctx.fill();
-          ctx.fillStyle = '#e2e8f0'; // White mane
+          ctx.fillStyle = '#e2e8f0';
           ctx.beginPath(); ctx.moveTo(-boss.w * 0.35, -boss.h * 0.38); ctx.lineTo(-boss.w * 0.1, -boss.h * 0.56); ctx.lineTo(boss.w * 0.2, -boss.h * 0.38); ctx.fill();
           ctx.fillStyle = '#fef08a'; ctx.fillRect(boss.w * 0.14, -boss.h * 0.28, 22, 9);
         } else if (boss.type === 'demon' || boss.type === 'knight') {
-          // Demon King / Knight with horned helm & giant greataxe
           ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-boss.w * 0.36, -boss.h * 0.42, boss.w * 0.72, boss.h * 0.86, 12); ctx.fill();
           ctx.fillStyle = '#fbbf24';
           ctx.beginPath(); ctx.moveTo(-16, -boss.h * 0.42); ctx.lineTo(-28, -boss.h * 0.62); ctx.lineTo(-4, -boss.h * 0.42); ctx.fill();

@@ -2,8 +2,12 @@
   "name": "nexus",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -12,7 +16,8 @@
   "type": "commonjs",
   "dependencies": {
     "@capacitor/android": "^9.0.0",
-    "@capacitor/core": "^9.0.0"
+    "@capacitor/core": "^9.0.0",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0"

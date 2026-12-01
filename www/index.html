@@ -1376,7 +1376,7 @@
           <div class="splash-sub">THE INFINITE REALM</div>
         </div>
       </div>
-      <img class="splash-art" src="/assets/aistudio/IMG-20261102-WA0006_c26ac7fe.jpg"
+      <img class="splash-art" src="assets/aistudio/IMG-20261102-WA0006_c26ac7fe.jpg"
         alt="NEXUS: The Infinite Realm" referrerpolicy="no-referrer"
         onerror="this.classList.add('is-broken')" />
       <div class="splash-vignette" aria-hidden="true"></div>
@@ -2220,7 +2220,7 @@
             color: type === 'heavy' ? '#38bdf8' : '#22d3ee',
             life: 0.22, maxLife: 0.22
           });
-          hitTargets({ x: mech.facing > 0 ? mech.x + 55 : mech.x + 45 - reach, y: mech.y + 10, w: reach, h: 132 }, dmg, type === 'heavy' ? 30 : 15, '#22d3ee');
+          hitTargets({ x: mech.facing > 0 ? mech.x + 55 : mech.x + 45 - reach, y: mech.y + 10, w: reach, h: 132 }, dmg, type === 'heavy' ? 30 : 15, '#22d3ee', type === 'heavy' ? 1.55 : 1.15);
           return;
         }
 
@@ -2272,7 +2272,7 @@
                 e.x += (cx - (e.x + e.w / 2)) * 0.32;
               }
             });
-            hitTargets({ x: cx - 85, y: cy - 70, w: 170, h: 140 }, Math.round(baseAtk * 1.5), 20, ch.energy);
+            hitTargets({ x: cx - 85, y: cy - 70, w: 170, h: 140 }, Math.round(baseAtk * 1.5), 20, ch.energy, 1.65);
             projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py - 6, vx: player.facing * 700, vy: 0, r: 18, dmg: Math.round(baseAtk * 1.25), stagger: 14, color: ch.energy, life: 1.0 });
             projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py + 8, vx: player.facing * 660, vy: 0, r: 18, dmg: Math.round(baseAtk * 1.25), stagger: 14, color: ch.accent, life: 1.0 });
           }
@@ -2303,7 +2303,7 @@
             const bx = player.x + player.w / 2 + player.facing * 75;
             spawnParticles(bx, py + 10, '#f472b6', 22, 260);
             spawnShockwave(bx, py + 10, 75, '#f472b6', '#fbbf24', 0.3);
-            hitTargets({ x: bx - 55, y: player.y - 10, w: 110, h: 85 }, Math.round(baseAtk * 1.8), 20, '#f472b6');
+            hitTargets({ x: bx - 55, y: player.y - 10, w: 110, h: 85 }, Math.round(baseAtk * 1.8), 20, '#f472b6', 1.5);
           } else {
             projectiles.push({ fromPlayer: true, shape: 'chakra', x: px, y: py, vx: player.facing * 540, vy: 0, r: 15, dmg: Math.round(baseAtk * 1.05), stagger: 10, color: ch.accent, life: 1.1 });
           }
@@ -2319,7 +2319,7 @@
             const cx = player.x + player.w / 2 + player.facing * 85;
             spawnParticles(cx, world.groundY - 24, '#c084fc', 20, 220);
             projectiles.push({ fromPlayer: true, shape: 'claw', x: cx, y: world.groundY - 30, vx: 0, vy: -90, r: 22, dmg: Math.round(baseAtk * 1.9), stagger: 22, color: '#a855f7', life: 0.45 });
-            hitTargets({ x: cx - 45, y: world.groundY - 75, w: 90, h: 75 }, Math.round(baseAtk * 1.6), 20, '#c084fc');
+            hitTargets({ x: cx - 45, y: world.groundY - 75, w: 90, h: 75 }, Math.round(baseAtk * 1.6), 20, '#c084fc', 1.45);
           } else {
             projectiles.push({ fromPlayer: true, shape: 'spell', x: px, y: py, vx: player.facing * 560, vy: 0, r: 12, dmg: Math.round(baseAtk * 1.1), stagger: 9, color: ch.energy, life: 1.2 });
           }
@@ -2351,11 +2351,12 @@
           slashArcs.push({ x: sx + player.facing * 8, y: sy, facing: player.facing, r: 44, step: 1, color: '#fef08a', life: 0.18, maxLife: 0.18 });
           spawnParticles(sx + player.facing * 22, sy, ch.accent, 14, 240);
         }
-        hitTargets({ x: player.facing > 0 ? player.x + player.w - 6 : player.x + 6 - reach, y: player.y - 4, w: reach, h: player.h + 8 }, dmg, type === 'heavy' ? 22 : 11, arcCol);
+        hitTargets({ x: player.facing > 0 ? player.x + player.w - 6 : player.x + 6 - reach, y: player.y - 4, w: reach, h: player.h + 8 }, dmg, type === 'heavy' ? 22 : 11, arcCol, type === 'heavy' ? 1.45 : (player.comboStep === 2 ? 1.2 : 1.0));
       }
 
-      function hitTargets(box, dmg, stag, color) {
+      function hitTargets(box, dmg, stag, color, shakeScale = 1) {
         let anyHit = false;
+        const calcShake = (dealtDmg, mult = 1) => Math.min(20, Math.max(3.5, (3.2 + dealtDmg * 0.085) * shakeScale * mult));
         enemies.forEach(e => {
           if (rectsOverlap(box, e)) {
             anyHit = true;
@@ -2365,7 +2366,9 @@
             const totalDmg = dmg + bonus;
             e.hp -= totalDmg; e.hitFlash = 0.14;
             e.vx = (player.mode === 'MECH_COMBAT' ? mech.facing : player.facing) * 195;
-            AudioSys.hit(); world.shake = Math.max(world.shake, 5); world.hitStop = 0.032;
+            AudioSys.hit();
+            world.shake = Math.max(world.shake, calcShake(totalDmg));
+            world.hitStop = Math.max(world.hitStop, Math.min(0.068, 0.024 + totalDmg * 0.00035));
             spawnParticles(e.x + e.w / 2, e.y + e.h / 2, color, 11);
             addFloatText(e.x + e.w / 2, e.y, `-${totalDmg}`, color);
           }
@@ -2382,7 +2385,9 @@
               addFloatText(boss.x + boss.w / 2, boss.y - 20, 'STAGGERED!', '#facc15');
             }
           }
-          AudioSys.hit(); world.shake = Math.max(world.shake, 7); world.hitStop = 0.042;
+          AudioSys.hit();
+          world.shake = Math.max(world.shake, calcShake(finalDmg, 1.15));
+          world.hitStop = Math.max(world.hitStop, Math.min(0.075, 0.03 + finalDmg * 0.00038));
           spawnParticles(boss.x + boss.w / 2, boss.y + boss.h * 0.45, color, 14);
           addFloatText(boss.x + boss.w / 2, boss.y + 10, `-${finalDmg}`, boss.staggered > 0 ? '#facc15' : color);
           checkBossTransitions();

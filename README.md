@@ -68,17 +68,17 @@ More story details, locations, characters, and enemies will be revealed as devel
 📱 Development Roadmap
 
 - [x] Initial HTML game prototype
-- [ ] Core side-scrolling movement
-- [ ] Player combat system
-- [ ] Stamina and health management
-- [ ] Enemy AI
-- [ ] Dodge and parry mechanics
-- [ ] First playable region
-- [ ] Boss battle
-- [ ] Checkpoint and save system
-- [ ] Character progression
+- [x] Core side-scrolling movement
+- [x] Player combat system
+- [x] Stamina and health management
+- [x] Enemy AI
+- [x] Dodge and parry mechanics
+- [x] First playable region
+- [x] Boss battle
+- [x] Checkpoint and save system
+- [x] Character progression
 - [ ] Android packaging with Capacitor
-- [ ] Performance optimization
+- [x] Performance optimization
 - [ ] Public playable release
 
 🚀 Run the Prototype

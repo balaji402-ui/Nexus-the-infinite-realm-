@@ -1994,7 +1994,7 @@
 
       const ENV_THEMES = [
         /* 00 Floating Sky City */   { skyTop: '#1663c7', skyBot: '#93c5fd', ground: '#2c3d35', accent: '#38bdf8', pt: 'wind',  skyType: 'sky_citadel',     midType: 'floating_islands', propType: 'sky_beacon',      floorType: 'marble',       plat: 0 },
-        /* 01 Ancient Ruins */       { skyTop: '#0b1e1a', skyBot: '#1b4332', ground: '#242b23', accent: '#6ee7b7', pt: 'wind',  skyType: 'sun',             midType: 'ruined_arches',    propType: 'ruin_pillar',     floorType: 'moss_stone',   plat: 1 },
+        /* 01 Ancient Ruins */       { skyTop: '#4a5d45', skyBot: '#e3dfb4', ground: '#2d241c', accent: '#6ee7b7', pt: 'wind',  skyType: 'ancient_ruins_vista', midType: 'ruined_arches', propType: 'ruin_pillar',    floorType: 'moss_stone',   plat: 1 },
         /* 02 Forest of Giants */    { skyTop: '#041a12', skyBot: '#14532d', ground: '#1b2819', accent: '#4ade80', pt: 'petal', skyType: 'canopy',          midType: 'giant_trees',      propType: 'tree_trunk',      floorType: 'forest_earth', plat: 2 },
         /* 03 Crystal Cavern */      { skyTop: '#080e24', skyBot: '#1e2952', ground: '#161b33', accent: '#67e8f9', pt: 'wind',  skyType: 'cavern',          midType: 'crystals',         propType: 'crystal_cluster', floorType: 'crystal_floor',plat: 3 },
         /* 04 Volcano Core */        { skyTop: '#1c0505', skyBot: '#7c2d12', ground: '#26120e', accent: '#f97316', pt: 'ember', skyType: 'volcano_caldera', midType: 'volcano_cones',    propType: 'lava_vent',       floorType: 'magma_rock',   plat: 4 },
@@ -2474,7 +2474,7 @@
 
         const platSet = [
           [ { x: 535, y: world.groundY - 125, w: 185, h: 16 }, { x: 1085, y: world.groundY - 155, w: 195, h: 16 }, { x: 1525, y: world.groundY - 140, w: 190, h: 16 } ],
-          [ { x: 300, y: world.groundY - 95, w: 220, h: 16 }, { x: 600, y: world.groundY - 165, w: 160, h: 16 }, { x: 860, y: world.groundY - 220, w: 170, h: 16 }, { x: 1180, y: world.groundY - 140, w: 230, h: 16 }, { x: 1500, y: world.groundY - 195, w: 170, h: 16 } ],
+          [ { x: 555, y: world.groundY - 145, w: 175, h: 16 }, { x: 1110, y: world.groundY - 145, w: 195, h: 16 }, { x: 1530, y: world.groundY - 150, w: 185, h: 16 } ],
           [ { x: 380, y: world.groundY - 140, w: 170, h: 16 }, { x: 680, y: world.groundY - 110, w: 230, h: 16 }, { x: 1040, y: world.groundY - 195, w: 190, h: 16 }, { x: 1360, y: world.groundY - 135, w: 220, h: 16 } ],
           [ { x: 320, y: world.groundY - 120, w: 160, h: 16 }, { x: 560, y: world.groundY - 205, w: 180, h: 16 }, { x: 920, y: world.groundY - 145, w: 200, h: 16 }, { x: 1240, y: world.groundY - 210, w: 180, h: 16 }, { x: 1520, y: world.groundY - 125, w: 180, h: 16 } ],
           [ { x: 360, y: world.groundY - 130, w: 210, h: 16 }, { x: 740, y: world.groundY - 185, w: 250, h: 16 }, { x: 1160, y: world.groundY - 130, w: 210, h: 16 }, { x: 1490, y: world.groundY - 180, w: 190, h: 16 } ],
@@ -2483,7 +2483,7 @@
           [ { x: 330, y: world.groundY - 110, w: 170, h: 16 }, { x: 610, y: world.groundY - 175, w: 190, h: 16 }, { x: 940, y: world.groundY - 140, w: 180, h: 16 }, { x: 1230, y: world.groundY - 195, w: 200, h: 16 }, { x: 1520, y: world.groundY - 150, w: 180, h: 16 } ]
         ];
         const layoutIdx = (st.theme && typeof st.theme.plat === 'number') ? st.theme.plat : (idx % platSet.length);
-        const shiftX = idx === 0 ? 0 : (((idx * 37) % 60) - 30);
+        const shiftX = idx <= 1 ? 0 : (((idx * 37) % 60) - 30);
         world.platforms = platSet[layoutIdx].map(p => ({ x: p.x + shiftX, y: p.y, w: p.w, h: p.h }));
         if (!st.boss) {
           world.platforms.push({ x: 1975, y: world.groundY - 110, w: 175, h: 16 });
@@ -4659,6 +4659,175 @@
         skyImg.src = SKY_CITY_SHEET;
       }
 
+      // ==================== MAP 02: ANCIENT RUINS TILESET & PROPS LOADER ====================
+      const ANCIENT_RUINS_SHEET = 'assets/aistudio/1796274412846_74594106.png';
+      const ancientRuinsAssets = {
+        banner: null,
+        platforms: [],
+        walls: {},
+        props: {},
+        foliage: {},
+        tiles: {}
+      };
+      let ancientRuinsLoaded = false;
+
+      function processAncientRuinsSheet(img) {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return;
+          const sc = document.createElement('canvas');
+          sc.width = w; sc.height = h;
+          const sctx = sc.getContext('2d');
+          sctx.drawImage(img, 0, 0);
+
+          const cropRaw = (x, y, cw, ch) => {
+            const c = document.createElement('canvas');
+            c.width = cw; c.height = ch;
+            c.getContext('2d').drawImage(sc, x, y, cw, ch, 0, 0, cw, ch);
+            return c;
+          };
+
+          const cropKeyed = (x, y, cw, ch, opts = {}) => {
+            const c = cropRaw(x, y, cw, ch);
+            const cctx = c.getContext('2d');
+            const id = cctx.getImageData(0, 0, cw, ch);
+            const px = id.data;
+            const total = cw * ch;
+            const bgMask = new Uint8Array(total);
+            const queue = new Int32Array(total);
+            let qh = 0, qt = 0;
+
+            const isBg = (idx) => {
+              const p = idx << 2;
+              const r = px[p], g = px[p + 1], b = px[p + 2];
+              const dist = Math.abs(r - 23) + Math.abs(g - 26) + Math.abs(b - 31);
+              if (dist <= 34 && r >= 8 && g >= 10 && b >= 12) return true;
+              if (r >= 18 && r <= 56 && g >= 20 && g <= 58 && b >= 24 && b <= 66 && Math.abs(r - b) <= 18 && (g - r) <= 10) return true;
+              return false;
+            };
+            const pushBg = (lx, ly) => {
+              if (lx < 0 || lx >= cw || ly < 0 || ly >= ch) return;
+              const idx = ly * cw + lx;
+              if (!bgMask[idx] && isBg(idx)) { bgMask[idx] = 1; queue[qt++] = idx; }
+            };
+            for (let lx = 0; lx < cw; lx++) { pushBg(lx, 0); pushBg(lx, ch - 1); }
+            for (let ly = 0; ly < ch; ly++) { pushBg(0, ly); pushBg(cw - 1, ly); }
+            while (qh < qt) {
+              const cur = queue[qh++], lx = cur % cw, ly = (cur - lx) / cw;
+              if (lx > 0) pushBg(lx - 1, ly);
+              if (lx + 1 < cw) pushBg(lx + 1, ly);
+              if (ly > 0) pushBg(lx, ly - 1);
+              if (ly + 1 < ch) pushBg(lx, ly + 1);
+            }
+
+            const seenP = new Uint8Array(total);
+            const pQueue = new Int32Array(total);
+            const pList = new Int32Array(total);
+            const isStrict = (idx) => {
+              const p = idx << 2;
+              const r = px[p], g = px[p + 1], b = px[p + 2];
+              return Math.abs(r - 23) + Math.abs(g - 26) + Math.abs(b - 31) <= 22 && r >= 12 && b >= r - 2;
+            };
+            for (let idx = 0; idx < total; idx++) {
+              if (bgMask[idx] || seenP[idx] || !isStrict(idx)) continue;
+              let ph = 0, pt = 0, pc = 0;
+              seenP[idx] = 1; pQueue[pt++] = idx;
+              while (ph < pt) {
+                const cur = pQueue[ph++]; pList[pc++] = cur;
+                const lx = cur % cw, ly = (cur - lx) / cw;
+                if (lx > 0 && !bgMask[cur - 1] && !seenP[cur - 1] && isStrict(cur - 1)) { seenP[cur - 1] = 1; pQueue[pt++] = cur - 1; }
+                if (lx + 1 < cw && !bgMask[cur + 1] && !seenP[cur + 1] && isStrict(cur + 1)) { seenP[cur + 1] = 1; pQueue[pt++] = cur + 1; }
+                if (ly > 0 && !bgMask[cur - cw] && !seenP[cur - cw] && isStrict(cur - cw)) { seenP[cur - cw] = 1; pQueue[pt++] = cur - cw; }
+                if (ly + 1 < ch && !bgMask[cur + cw] && !seenP[cur + cw] && isStrict(cur + cw)) { seenP[cur + cw] = 1; pQueue[pt++] = cur + cw; }
+              }
+              if (pc >= (opts.minPocket || 32)) {
+                for (let k = 0; k < pc; k++) bgMask[pList[k]] = 1;
+              }
+            }
+
+            for (let idx = 0; idx < total; idx++) {
+              const p = idx << 2;
+              if (bgMask[idx]) {
+                px[p + 3] = 0;
+              } else {
+                const lx = idx % cw, ly = (idx - lx) / cw;
+                const adj = (lx > 0 && bgMask[idx - 1]) || (lx + 1 < cw && bgMask[idx + 1]) ||
+                            (ly > 0 && bgMask[idx - cw]) || (ly + 1 < ch && bgMask[idx + cw]);
+                if (adj) {
+                  const dist = Math.abs(px[p] - 23) + Math.abs(px[p + 1] - 26) + Math.abs(px[p + 2] - 31);
+                  if (dist <= 44) px[p + 3] = Math.min(255, Math.max(0, Math.round((dist - 16) * 9)));
+                }
+              }
+            }
+
+            let ledgeY = 4;
+            if (opts.findLedge) {
+              for (let ly = 0; ly < ch; ly++) {
+                let rowSolid = 0;
+                for (let lx = 0; lx < cw; lx++) if (px[((ly * cw + lx) << 2) + 3] > 140) rowSolid++;
+                if (rowSolid > cw * 0.35) { ledgeY = ly; break; }
+              }
+            }
+            cctx.putImageData(id, 0, 0);
+            return opts.findLedge ? { canvas: c, w: cw, h: ch, ledgeY } : c;
+          };
+
+          ancientRuinsAssets.banner = cropRaw(16, 86, 1342, 161);
+          ancientRuinsAssets.platforms = [
+            cropKeyed(532, 284, 148, 63, { findLedge: true, minPocket: 20 }),
+            cropKeyed(402, 334, 115, 48, { findLedge: true, minPocket: 20 }),
+            cropKeyed(528, 356, 132, 65, { findLedge: true, minPocket: 20 }),
+            cropKeyed(281, 383, 226, 46, { findLedge: true, minPocket: 20 })
+          ];
+          ancientRuinsAssets.walls = {
+            hieroWallA:    cropKeyed(695, 283, 102, 96),
+            hieroWallB:    cropKeyed(802, 282, 102, 97),
+            brokenPillarA: cropKeyed(943, 285, 32, 97),
+            brokenPillarB: cropKeyed(991, 302, 31, 80),
+            halfArchCol:   cropKeyed(1053, 284, 54, 97),
+            vineArch:      cropKeyed(1104, 278, 93, 105, { minPocket: 18 }),
+            colVineA:      cropKeyed(1207, 282, 39, 102),
+            colVineB:      cropKeyed(1258, 281, 36, 103),
+            colIntact:     cropKeyed(1310, 280, 40, 105)
+          };
+          ancientRuinsAssets.props = {
+            statue:          cropKeyed(25, 479, 57, 142),
+            statueHeadless:  cropKeyed(96, 491, 43, 127),
+            brokenStatue:    cropKeyed(166, 505, 52, 112),
+            brazierPedestal: cropKeyed(277, 486, 46, 101),
+            candleAltar:     cropKeyed(319, 515, 82, 79),
+            chestShrine:     cropKeyed(398, 521, 82, 76),
+            shrineStatue:    cropKeyed(486, 517, 83, 95, { minPocket: 18 }),
+            lanternChest:    cropKeyed(571, 483, 76, 125, { minPocket: 18 })
+          };
+          ancientRuinsAssets.foliage = {
+            tree:         cropKeyed(1069, 410, 216, 217, { minPocket: 18 }),
+            fernCluster:  cropKeyed(692, 517, 250, 111, { minPocket: 16 }),
+            fernBush:     cropKeyed(694, 417, 120, 68, { minPocket: 16 }),
+            mossHang:     cropKeyed(979, 465, 90, 62, { minPocket: 16 }),
+            vineArchPink: cropKeyed(1257, 488, 92, 128, { minPocket: 16 })
+          };
+          ancientRuinsAssets.tiles = {
+            brickTile:    cropRaw(24, 667, 83, 82),
+            cavernTile:   cropRaw(119, 668, 84, 80),
+            mossTile:     cropRaw(695, 668, 111, 80),
+            cornice:      cropRaw(314, 668, 358, 30),
+            rubbleCorner: cropKeyed(814, 685, 86, 67),
+            crumbleSlab:  cropKeyed(393, 286, 78, 43, { minPocket: 18 })
+          };
+          ancientRuinsLoaded = true;
+        } catch (_e) {
+          ancientRuinsLoaded = false;
+        }
+      }
+
+      if (typeof Image !== 'undefined') {
+        const ruinsImg = new Image();
+        ruinsImg.onload = () => processAncientRuinsSheet(ruinsImg);
+        ruinsImg.src = ANCIENT_RUINS_SHEET;
+      }
+
       function drawHeroSprite(c, cx, cy, scale, facing, ch, moving, atk, ghost, opts = {}) {
         const t = performance.now() * 0.001;
         const dashing = !!opts.dashing;
@@ -5204,7 +5373,7 @@
       // Dedicated weather behavior for all 50 MAP_NAMES environments (0..49)
       const ENV_WEATHER = [
         /* 00 Floating Sky City */   { seq: ['clear', 'fog'],          wind: -65,  lightning: 0.00, fogCol: 'rgba(186,230,253,0.16)' },
-        /* 01 Ancient Ruins */       { seq: ['clear', 'fog', 'rain'],    wind: -65,  lightning: 0.15, fogCol: 'rgba(180,210,195,0.20)' },
+        /* 01 Ancient Ruins */       { seq: ['clear', 'fog'],          wind: -45,  lightning: 0.00, fogCol: 'rgba(220,224,180,0.15)' },
         /* 02 Forest of Giants */    { seq: ['fog', 'rain', 'clear'],    wind: -75,  lightning: 0.20, fogCol: 'rgba(175,215,185,0.24)' },
         /* 03 Crystal Cavern */      { seq: ['fog', 'clear', 'rain'],    wind: -25,  lightning: 0.00, fogCol: 'rgba(165,215,245,0.22)' },
         /* 04 Volcano Core */        { seq: ['ash', 'clear', 'ash'],     wind: -45,  lightning: 0.00, fogCol: 'rgba(220,100,45,0.18)' },
@@ -5763,6 +5932,50 @@
           c.beginPath(); c.arc(sunX, sunY, 40, 0, Math.PI * 2); c.fill();
           c.fillStyle = st.skyTop;
           c.beginPath(); c.arc(sunX + 14, sunY - 8, 34, 0, Math.PI * 2); c.fill();
+        } else if (type === 'ancient_ruins_vista') {
+          if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.banner) {
+            const b = ancientRuinsAssets.banner;
+            const groundScrY = (world.groundY - world.camY) * world.camZoom;
+            const scale = Math.max(2.0, (groundScrY * 0.88) / b.height);
+            const dw = b.width * scale;
+            const dh = b.height * scale;
+            const parallax = (world.camX * 0.12) % (dw * 2);
+            const baseY = Math.max(0, groundScrY - dh + 16);
+
+            const topGrad = c.createLinearGradient(0, 0, 0, Math.max(120, baseY + 90));
+            topGrad.addColorStop(0, '#5a6e50');
+            topGrad.addColorStop(0.55, '#a8b083');
+            topGrad.addColorStop(1, '#e6e1b8');
+            c.fillStyle = topGrad;
+            c.fillRect(0, 0, W, groundScrY + 40);
+
+            for (let tileIdx = -1; tileIdx <= Math.ceil(W / dw) + 2; tileIdx++) {
+              const xPos = tileIdx * dw - parallax;
+              if (xPos + dw < -10 || xPos > W + 10) continue;
+              c.save();
+              if (Math.abs(tileIdx) % 2 === 1) {
+                c.translate(xPos + dw, baseY);
+                c.scale(-1, 1);
+                c.drawImage(b, 0, 0, dw, dh);
+              } else {
+                c.drawImage(b, xPos, baseY, dw, dh);
+              }
+              c.restore();
+            }
+
+            // Warm sunlit mist haze across background horizon so foreground fighters pop clearly
+            const haze = c.createLinearGradient(0, baseY, 0, groundScrY + 20);
+            haze.addColorStop(0, 'rgba(235, 228, 185, 0.05)');
+            haze.addColorStop(0.65, 'rgba(230, 224, 178, 0.16)');
+            haze.addColorStop(1, 'rgba(222, 218, 172, 0.30)');
+            c.fillStyle = haze;
+            c.fillRect(0, baseY, W, groundScrY - baseY + 20);
+            return;
+          }
+          c.fillStyle = 'rgba(251, 191, 36, 0.18)';
+          c.beginPath(); c.arc(sunX, sunY, 105, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fde68a';
+          c.beginPath(); c.arc(sunX, sunY, 44, 0, Math.PI * 2); c.fill();
         } else if (type === 'sun') {
           c.fillStyle = 'rgba(251, 191, 36, 0.18)';
           c.beginPath(); c.arc(sunX, sunY, 105, 0, Math.PI * 2); c.fill();
@@ -5912,6 +6125,25 @@
             c.save();
             c.globalAlpha = 0.58;
             c.drawImage(img, px, groundScrY - dh + 6, dw, dh);
+            c.restore();
+          }
+          return;
+        }
+        if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.colVineA) {
+          const shift = world.camX * 0.26;
+          const groundScrY = (world.groundY - world.camY) * world.camZoom;
+          const wA = ancientRuinsAssets.walls.hieroWallB;
+          const cA = ancientRuinsAssets.walls.colVineA;
+          const cB = ancientRuinsAssets.walls.brokenPillarA;
+          for (let i = 0; i < 4; i++) {
+            const px = ((i * 540 + 160 - shift) % (W + 540)) - 140;
+            const img = i % 3 === 0 ? wA : (i % 3 === 1 ? cA : cB);
+            if (!img) continue;
+            const sc = 1.05;
+            const dw = img.width * sc, dh = img.height * sc;
+            c.save();
+            c.globalAlpha = 0.46;
+            c.drawImage(img, px, groundScrY - dh + 8, dw, dh);
             c.restore();
           }
           return;
@@ -6074,6 +6306,42 @@
           }
           return;
         }
+        if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.vineArch) {
+          const wl = ancientRuinsAssets.walls;
+          const pr = ancientRuinsAssets.props;
+          const fl = ancientRuinsAssets.foliage;
+          // Non-overlapping ruin & jungle landmarks strictly spaced clear of traps, pillars & platforms
+          const placements = [
+            { img: wl.vineArch,        x: 62,   sc: 1.55 },
+            { img: pr.brazierPedestal, x: 205,  sc: 0.78, glow: '#fb923c' },
+            { img: pr.candleAltar,     x: 710,  sc: 0.92, glow: '#fbbf24' },
+            { img: fl.tree,            x: 1235, sc: 1.38 },
+            { img: pr.statue,          x: 1615, sc: 0.95 },
+            { img: pr.lanternChest,    x: 2035, sc: 0.95, glow: '#fde68a' },
+            { img: wl.halfArchCol,     x: 2325, sc: 1.55 },
+            { img: fl.vineArchPink,    x: 2350, sc: 1.15 }
+          ];
+          placements.forEach((p) => {
+            if (!p.img) return;
+            const dw = p.img.width * p.sc, dh = p.img.height * p.sc;
+            c.save();
+            if (p.glow) {
+              c.shadowColor = p.glow;
+              c.shadowBlur = 14 + Math.sin(t * 3.1 + p.x) * 4;
+            }
+            c.drawImage(p.img, p.x - dw * 0.5, world.groundY - dh + 3, dw, dh);
+            c.restore();
+          });
+          if (fl.fernBush) {
+            [115, 745, 1280, 1690, 2120].forEach((fx, idx) => {
+              const tuft = (idx % 2 === 0 && fl.fernCluster) ? fl.fernCluster : fl.fernBush;
+              const sc = tuft === fl.fernCluster ? 0.44 : 0.62;
+              const fw = tuft.width * sc, fh = tuft.height * sc;
+              c.drawImage(tuft, fx, world.groundY - fh + 6, fw, fh);
+            });
+          }
+          return;
+        }
 
         const prop = th ? th.propType : 'sky_beacon';
         for (let bx = 180; bx < world.width; bx += 360) {
@@ -6207,6 +6475,49 @@
           }
           return;
         }
+        if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.tiles.cornice) {
+          const tl = ancientRuinsAssets.tiles;
+          const fl = ancientRuinsAssets.foliage;
+          const wl = ancientRuinsAssets.walls;
+
+          const subGrad = c.createLinearGradient(0, world.groundY, 0, world.groundY + 280);
+          subGrad.addColorStop(0, '#291f17');
+          subGrad.addColorStop(0.6, '#17120e');
+          subGrad.addColorStop(1, '#090705');
+          c.fillStyle = subGrad;
+          c.fillRect(0, world.groundY, world.width, 400);
+
+          // Tiled sandstone & ruin brick masonry foundation below floor deck
+          const bw = 84, bh = 80;
+          for (let row = 0; row < 3; row++) {
+            const ry = world.groundY + 22 + row * bh;
+            for (let bx = 0, bIdx = 0; bx < world.width; bx += bw, bIdx++) {
+              const tile = ((bIdx + row) % 2 === 0 && tl.cavernTile) ? tl.cavernTile : tl.brickTile;
+              if (tile) c.drawImage(tile, bx, ry, bw + 1, bh + 1);
+            }
+          }
+
+          // Vertical ruined masonry piers & moss accents for grounded depth
+          for (let px = 48, pIdx = 0; px < world.width; px += 260, pIdx++) {
+            const col = (pIdx % 2 === 0 && wl.colVineB) ? wl.colVineB : wl.colIntact;
+            if (col) c.drawImage(col, px, world.groundY + 24, 38, 128);
+            if (fl.mossHang) c.drawImage(fl.mossHang, px + 92, world.groundY + 22, 84, 52);
+          }
+
+          // Dark depth shading toward bottom edge of floor wall
+          const depthShade = c.createLinearGradient(0, world.groundY + 26, 0, world.groundY + 220);
+          depthShade.addColorStop(0, 'rgba(10, 8, 6, 0.14)');
+          depthShade.addColorStop(1, 'rgba(6, 5, 4, 0.88)');
+          c.fillStyle = depthShade;
+          c.fillRect(0, world.groundY + 26, world.width, 220);
+
+          // Carved sandstone cornice causeway beam cleanly spanning groundY
+          const cw = 320, ch = 28;
+          for (let bx = 0; bx < world.width; bx += cw) {
+            c.drawImage(tl.cornice, bx, world.groundY - 4, cw + 1, ch);
+          }
+          return;
+        }
 
         const fl = th ? th.floorType : 'marble';
         c.fillStyle = envRenderCache.floorGrad;
@@ -6295,8 +6606,8 @@
 
         drawStageFloor(ctx, st, th, t);
 
-        // Ground contact shadows for realistic depth on grassy stone bridge; mirror reflection on polished maps
-        if (world.stageIdx === 0 && skyCityLoaded) {
+        // Ground contact shadows for realistic depth on grassy stone bridge & ancient ruins floor; mirror reflection on polished maps
+        if ((world.stageIdx === 0 && skyCityLoaded) || (world.stageIdx === 1 && ancientRuinsLoaded)) {
           ctx.save();
           const drawContact = (cx, yBottom, rx) => {
             const dist = Math.max(0, world.groundY - yBottom);
@@ -6346,6 +6657,18 @@
             ctx.shadowBlur = 12;
             ctx.drawImage(isl.canvas, dx, dy + bob, dw, dh);
             ctx.restore();
+          } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.platforms.length) {
+            const plat = ancientRuinsAssets.platforms[pIdx % ancientRuinsAssets.platforms.length];
+            const sx = p.w / (plat.w * 0.90);
+            const dw = plat.w * sx;
+            const dh = plat.h * sx;
+            const dx = p.x - (dw - p.w) * 0.5;
+            const dy = p.y - plat.ledgeY * sx;
+            ctx.save();
+            ctx.shadowColor = 'rgba(12, 16, 10, 0.45)';
+            ctx.shadowBlur = 10;
+            ctx.drawImage(plat.canvas, dx, dy, dw, dh);
+            ctx.restore();
           } else {
             ctx.fillStyle = st.ground;
             ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -6369,6 +6692,9 @@
           if (world.stageIdx === 0 && skyCityLoaded && skyCityAssets.bridges.brokenBridge) {
             const bb = skyCityAssets.bridges.brokenBridge;
             ctx.drawImage(bb, cp.x + jitter - 10, cp.y - 6, cp.w + 20, 44);
+          } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.tiles.crumbleSlab) {
+            const cs = ancientRuinsAssets.tiles.crumbleSlab;
+            ctx.drawImage(cs, cp.x + jitter - 8, cp.y - 4, cp.w + 16, 46);
           } else {
             ctx.fillStyle = cp.state === 'SHAKING' ? '#78350f' : '#475569';
             ctx.strokeStyle = cp.state === 'SHAKING' ? '#fbbf24' : '#94a3b8';
@@ -6386,6 +6712,9 @@
           if (world.stageIdx === 0 && skyCityLoaded && skyCityAssets.ruins.tablet) {
             const tb = skyCityAssets.ruins.tablet;
             ctx.drawImage(tb, clueTablet.x - 28, clueTablet.y - 18, 56, 74);
+          } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.hieroWallA) {
+            const hw = ancientRuinsAssets.walls.hieroWallA;
+            ctx.drawImage(hw, clueTablet.x - 28, clueTablet.y - 14, 56, 68);
           } else {
             ctx.fillStyle = '#1e293b';
             ctx.strokeStyle = '#94a3b8';
@@ -6417,6 +6746,9 @@
           if (world.stageIdx === 0 && skyCityLoaded && skyCityAssets.ruins.spire) {
             const sp = skyCityAssets.ruins.spire;
             ctx.drawImage(sp, gp.x - 24, gp.y - 26, 48, 96);
+          } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.colVineA) {
+            const cv = ancientRuinsAssets.walls.colVineA;
+            ctx.drawImage(cv, gp.x - 22, gp.y - 24, 44, 94);
           } else {
             ctx.fillStyle = '#1e293b';
             ctx.strokeStyle = matched ? '#fbbf24' : '#64748b';
@@ -6464,6 +6796,19 @@
               ctx.lineWidth = 2;
               ctx.strokeRect(vaultGate.x + 6, vaultGate.y + 8, vaultGate.w - 12, visH - 10);
             }
+          } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.vineArch) {
+            const va = ancientRuinsAssets.walls.vineArch;
+            ctx.drawImage(va, vaultGate.x - 42, world.groundY - 142, 126, 144);
+            if (visH > 20) {
+              const beamGrad = ctx.createLinearGradient(vaultGate.x, vaultGate.y, vaultGate.x + vaultGate.w, vaultGate.y + visH);
+              beamGrad.addColorStop(0, 'rgba(110, 231, 183, 0.82)');
+              beamGrad.addColorStop(1, 'rgba(16, 185, 129, 0.42)');
+              ctx.fillStyle = beamGrad;
+              ctx.fillRect(vaultGate.x + 6, vaultGate.y + 8, vaultGate.w - 12, visH - 10);
+              ctx.strokeStyle = '#a7f3d0';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(vaultGate.x + 6, vaultGate.y + 8, vaultGate.w - 12, visH - 10);
+            }
           } else {
             ctx.fillStyle = '#334155';
             ctx.strokeStyle = vaultGate.open ? '#fbbf24' : '#94a3b8';
@@ -6494,6 +6839,12 @@
             ctx.shadowColor = runeSwitch.activated ? '#22d3ee' : '#38bdf8';
             ctx.shadowBlur = runeSwitch.activated ? 18 : 8;
             ctx.drawImage(cr, runeSwitch.x - 24, runeSwitch.y - 22, 48, 58);
+            ctx.shadowBlur = 0;
+          } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.props.brazierPedestal) {
+            const br = ancientRuinsAssets.props.brazierPedestal;
+            ctx.shadowColor = runeSwitch.activated ? '#22d3ee' : '#fb923c';
+            ctx.shadowBlur = runeSwitch.activated ? 18 : 8;
+            ctx.drawImage(br, runeSwitch.x - 20, runeSwitch.y - 34, 40, 70);
             ctx.shadowBlur = 0;
           } else {
             ctx.fillStyle = runeSwitch.activated ? '#22d3ee' : '#f97316';

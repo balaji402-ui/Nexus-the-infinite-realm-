@@ -938,6 +938,27 @@
       line-height: 1.35;
     }
 
+    .gs-concept-card {
+      margin-top: 8px;
+    }
+
+    .gs-concept-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      background: #07050f;
+      border-radius: 8px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      display: block;
+      cursor: zoom-in;
+      transition: max-height 0.2s ease;
+    }
+
+    .gs-concept-img.expanded {
+      max-height: 1100px;
+      cursor: zoom-out;
+    }
+
     /* ==================== IN-GAME HUD & TOUCH CONTROLS ==================== */
     #hud {
       position: absolute;
@@ -1881,7 +1902,7 @@
           hp: 328, mp: 120, speed: 325, atk: 28, primary: '#1e293b', accent: '#f97316', energy: '#38bdf8', hair: '#cbd5e1', skin: '#f1c27d', type: 'dual'
         },
         {
-          id: 'kalika', unlockMap: 0, name: 'KALIKA', role: 'Underworld Sorceress', weapon: 'Niryana Danda', skill: 'Hands of Tartarus',
+          id: 'kalika', unlockMap: 0, name: 'KALIKA', role: 'The Underworld Sorceress', weapon: 'Niryana Danda', skill: 'Fellow Traveler',
           hp: 265, mp: 190, speed: 300, atk: 27, primary: '#3b0764', accent: '#f43f5e', energy: '#c084fc', hair: '#f8fafc', skin: '#f3d2c1', type: 'staff'
         },
         {
@@ -1893,8 +1914,8 @@
           hp: 295, mp: 150, speed: 360, atk: 26, primary: '#0f766e', accent: '#e2e8f0', energy: '#2dd4bf', hair: '#134e4a', skin: '#e0ac69', type: 'dual'
         },
         {
-          id: 'aiketzo', unlockMap: 1, name: 'AIKETZO', role: 'The Exiled Hunter', weapon: 'Agni Blade & Chain', skill: 'Agni Slash',
-          hp: 340, mp: 110, speed: 345, atk: 29, primary: '#1c1917', accent: '#dc2626', energy: '#f97316', hair: '#f8fafc', skin: '#c68642', type: 'dual'
+          id: 'aiketzo', unlockMap: 0, name: 'AIKETZO', role: 'The Exiled Hunter', weapon: 'Agni Blade & Vayu Chain', skill: 'Bharat Fury',
+          hp: 340, mp: 135, speed: 345, atk: 29, primary: '#1c1917', accent: '#dc2626', energy: '#f97316', hair: '#f1f5f9', skin: '#d6a47b', type: 'dual'
         },
         {
           id: 'arjunvir', unlockMap: 21, name: 'ARJUNVIR', role: 'Boundless Guardian', weapon: 'Shakti Blade', skill: 'Astral Slash',
@@ -1972,6 +1993,121 @@
             name: 'RIFTBLADE ASCENSION',
             desc: 'At 100% Rift Charge, both blades ignite in Ascended State — boosting damage (+25%), speed, and empowering rift slashes.'
           }
+        },
+        kalika: {
+          devanagari: 'कालिका',
+          roleTitle: 'High Risk Burst Mage',
+          job: 'Curse / Instant Death',
+          subJob: 'Underworld Sorceress',
+          affinity: 'Underworld Magic (Violet)',
+          race: 'Bharatvarsh (Mythic)',
+          age: '19 (Est.)',
+          alignment: 'Neutral',
+          affiliation: "Aruvex's Guild (Mate)",
+          quote1: '"Life and death are just another spell..."',
+          quote2: '"Shall we vanish together?" — Káliká',
+          bio: 'A reckless underworld sorceress draped in gold-trimmed ceremonial vestments from Bharatvarsh. She trades her own vitality to summon Tartarus chains, recall forbidden spells, and bind foes in violet annihilation.',
+          palette: ['#581c87', '#c084fc', '#fef3c7', '#be123c', '#f59e0b', '#0f0a1a'],
+          ratings: { ATK: 'S', SPD: 'A', MAG: 'S', DEF: 'C', BURST: 'S' },
+          radar: [0.88, 0.78, 0.99, 0.45, 0.98],
+          baseSheetStats: { hp: 4100, mp: 6200, atk: 1020, def: 460, spd: 860, crit: '32%' },
+          weaponHeader: 'SIGNATURE RELIC · NIRYANA DANDA',
+          affinityBadge: 'UNDERWORLD MAGIC',
+          conceptArt: 'assets/aistudio/page_17_image_01_38bd889b.png',
+          weapons: [
+            {
+              key: 'Q', name: 'NIRYANA DANDA (निर्वाण दण्ड)', element: 'Underworld Staff (Violet)', color: '#c084fc', ember: false,
+              desc: 'An ornate astrolabe-crowned staff hung with golden ritual bells that channels amethyst underworld fire.'
+            },
+            {
+              key: 'R/F', name: 'TARTARUS CURSE SEAL', element: 'High Risk / Instant Death', color: '#f43f5e', ember: true,
+              desc: 'Converts missing life force into devastating violet curse amplification — growing deadlier near 1 HP.'
+            }
+          ],
+          skills: [
+            {
+              key: 'Q', name: 'SPELL MEMORIZE (मंत्र स्मरण)', tags: ['Spell', 'High Risk', 'Scale'], ember: false,
+              desc: 'Instantly recalls and casts high-level violet bolts from memory. Damage scales up to +55% as her HP drops.'
+            },
+            {
+              key: 'E', name: 'UNDERWORLD BLINK', tags: ['Mobility', 'Curse Step'], ember: false,
+              desc: 'Phases forward in violet shadow afterimages, dodging incoming blows to reposition for burst casts.'
+            },
+            {
+              key: 'R', name: 'HANDS OF TARTARUS (नरक के कर)', tags: ['Curse', 'Immobilize', 'HP Cost'], ember: true,
+              desc: 'Sacrifices a sliver of HP (stops above 1 HP) to summon spectral underworld hands that root and crush enemies.'
+            },
+            {
+              key: 'F', name: 'FELLOW TRAVELER (सहयात्रा)', tags: ['Ultimate', 'Instant Death', 'AoE'], ember: true,
+              desc: 'Exchanges life force to engulf foes in violet annihilation, erupting cursed beams and DoT detonation.'
+            }
+          ],
+          passives: [
+            { name: 'BLOOD-RISK AMPLIFIER', desc: 'Spell Memorize empowers every underworld cast by up to +55% bonus damage based on missing HP.' },
+            { name: 'TARTARUS SHACKLES', desc: 'Hands of Tartarus spectral claws immobilize targets briefly and snare survivors in purple chains.' },
+            { name: 'NIRVANA BELLS', desc: 'Vanquishing cursed enemies chimes the staff bells, restoring +12 MP per defeated foe.' }
+          ],
+          ultimate: {
+            name: 'UNDERWORLD ASCENSION',
+            desc: 'At 100% Charge, Niryana Danda awakens in violet Tartarus flames — boosting spell damage (+25%) and empowering curse waves.'
+          }
+        },
+        aiketzo: {
+          devanagari: 'ऐकेत्ज़ो',
+          roleTitle: 'Exiled Hunter',
+          job: 'Dual Blades',
+          subJob: 'Blade & Chain',
+          affinity: 'Wind / Fire (Indian Motif)',
+          race: 'Lost Kingdom (Bharat)',
+          age: '19 (Est.)',
+          alignment: 'Calm · Bold · Sharp',
+          affiliation: "Aruvex's Guild (Mate)",
+          quote1: '"सीमाएँ सिर्फ़ नक्शे में होती हैं, शिकारी का रास्ता आकाश तक होता है."',
+          quote2: '"The hunter\'s path has no borders." — Aiketzo',
+          bio: 'A calm, razor-sharp warrior from the Lost Kingdom of Bharat wielding the blazing Agni Blade and tethered Vayu Chain to weave fast-paced fire-and-wind combos.',
+          palette: ['#dc2626', '#1c1917', '#4b5563', '#e7dec8', '#475569', '#f97316'],
+          ratings: { ATK: 'S', SPD: 'S', MAG: 'A', DEF: 'B', BURST: 'S' },
+          radar: [0.93, 0.98, 0.82, 0.68, 0.94],
+          baseSheetStats: { hp: 5000, mp: 3400, atk: 980, def: 640, spd: 990, crit: '34%' },
+          weaponHeader: 'HUNTER ARSENAL · AGNI & VAYU',
+          affinityBadge: 'WIND / FIRE (BHARAT)',
+          weapons: [
+            {
+              key: 'Q', name: 'AGNI BLADE', element: 'Primary Weapon · Fire Katana', color: '#ef4444', ember: true,
+              desc: 'A crimson-forged hunter katana engraved with solar embers for blinding flame crescents.'
+            },
+            {
+              key: 'R', name: 'VAYU CHAIN', element: 'Secondary Weapon · Wind Chain Kunai', color: '#f97316', ember: false,
+              desc: 'Twin chained kunai infused with gale fire to lash mid-range foes and yank them into blade range.'
+            }
+          ],
+          skills: [
+            {
+              key: 'Q', name: 'AGNI SLASH', tags: ['Slash', 'Fire', 'Fast'], ember: true,
+              desc: 'Unleashes rapid crimson flame arcs with Agni Blade, scorching targets on combo finishers.'
+            },
+            {
+              key: 'E', name: 'SHADOW STEP', tags: ['Mobility', 'Evasion', 'Wind'], ember: false,
+              desc: 'Bursts forward in a crimson-wind blur leaving ember trails, granting evasion & attack haste.'
+            },
+            {
+              key: 'R', name: 'VAYU CHAIN / CYCLONE', tags: ['Chain', 'Pull', 'Whirlwind'], ember: true,
+              desc: 'Lashes out the fiery Vayu Chain to pull enemies inward while spinning a blazing cyclone.'
+            },
+            {
+              key: 'F', name: 'BHARAT FURY', tags: ['Ultimate', 'Guardian Aura', 'AoE'], ember: true,
+              desc: 'Awakens a towering golden-ember guardian phantom, unleashing massive firestorm waves.'
+            }
+          ],
+          passives: [
+            { name: 'AGNI IGNITION', desc: 'Chain whips, finishers, and Bharat Fury ignite enemies with burning fire damage over time.' },
+            { name: 'VAYU MOMENTUM', desc: 'Shadow Step triggers a gale haste boost (+18% movement speed) and fast combo recovery.' },
+            { name: "HUNTER'S EDGE", desc: 'Balanced martial footwork grants heightened critical strike power (34% crit rate).' }
+          ],
+          ultimate: {
+            name: 'BHARAT FURY AWAKENING',
+            desc: 'At 100% Charge, golden Bharat flames envelop Aiketzo — surging damage (+25%), speed, and fiery shockwaves.'
+          }
         }
       };
       let sheetSelectedCharIdx = 0;
@@ -1995,7 +2131,7 @@
       const ENV_THEMES = [
         /* 00 Floating Sky City */   { skyTop: '#1663c7', skyBot: '#93c5fd', ground: '#2c3d35', accent: '#38bdf8', pt: 'wind',  skyType: 'sky_citadel',     midType: 'floating_islands', propType: 'sky_beacon',      floorType: 'marble',       plat: 0 },
         /* 01 Ancient Ruins */       { skyTop: '#4a5d45', skyBot: '#e3dfb4', ground: '#2d241c', accent: '#6ee7b7', pt: 'wind',  skyType: 'ancient_ruins_vista', midType: 'ruined_arches', propType: 'ruin_pillar',    floorType: 'moss_stone',   plat: 1 },
-        /* 02 Forest of Giants */    { skyTop: '#041a12', skyBot: '#14532d', ground: '#1b2819', accent: '#4ade80', pt: 'petal', skyType: 'canopy',          midType: 'giant_trees',      propType: 'tree_trunk',      floorType: 'forest_earth', plat: 2 },
+        /* 02 Forest of Giants */    { skyTop: '#10291b', skyBot: '#8db576', ground: '#1a1e14', accent: '#4ade80', pt: 'petal', skyType: 'forest_giants_vista', midType: 'giant_trees',   propType: 'tree_trunk',     floorType: 'forest_earth', plat: 2 },
         /* 03 Crystal Cavern */      { skyTop: '#080e24', skyBot: '#1e2952', ground: '#161b33', accent: '#67e8f9', pt: 'wind',  skyType: 'cavern',          midType: 'crystals',         propType: 'crystal_cluster', floorType: 'crystal_floor',plat: 3 },
         /* 04 Volcano Core */        { skyTop: '#1c0505', skyBot: '#7c2d12', ground: '#26120e', accent: '#f97316', pt: 'ember', skyType: 'volcano_caldera', midType: 'volcano_cones',    propType: 'lava_vent',       floorType: 'magma_rock',   plat: 4 },
         /* 05 Desert Wastes */       { skyTop: '#241406', skyBot: '#b45309', ground: '#4a2e16', accent: '#fbbf24', pt: 'wind',  skyType: 'sun',             midType: 'pyramids',         propType: 'obelisk',         floorType: 'sand',         plat: 5 },
@@ -2475,7 +2611,7 @@
         const platSet = [
           [ { x: 535, y: world.groundY - 125, w: 185, h: 16 }, { x: 1085, y: world.groundY - 155, w: 195, h: 16 }, { x: 1525, y: world.groundY - 140, w: 190, h: 16 } ],
           [ { x: 555, y: world.groundY - 145, w: 175, h: 16 }, { x: 1110, y: world.groundY - 145, w: 195, h: 16 }, { x: 1530, y: world.groundY - 150, w: 185, h: 16 } ],
-          [ { x: 380, y: world.groundY - 140, w: 170, h: 16 }, { x: 680, y: world.groundY - 110, w: 230, h: 16 }, { x: 1040, y: world.groundY - 195, w: 190, h: 16 }, { x: 1360, y: world.groundY - 135, w: 220, h: 16 } ],
+          [ { x: 545, y: world.groundY - 145, w: 130, h: 16 }, { x: 1110, y: world.groundY - 145, w: 195, h: 16 }, { x: 1530, y: world.groundY - 150, w: 185, h: 16 } ],
           [ { x: 320, y: world.groundY - 120, w: 160, h: 16 }, { x: 560, y: world.groundY - 205, w: 180, h: 16 }, { x: 920, y: world.groundY - 145, w: 200, h: 16 }, { x: 1240, y: world.groundY - 210, w: 180, h: 16 }, { x: 1520, y: world.groundY - 125, w: 180, h: 16 } ],
           [ { x: 360, y: world.groundY - 130, w: 210, h: 16 }, { x: 740, y: world.groundY - 185, w: 250, h: 16 }, { x: 1160, y: world.groundY - 130, w: 210, h: 16 }, { x: 1490, y: world.groundY - 180, w: 190, h: 16 } ],
           [ { x: 290, y: world.groundY - 105, w: 190, h: 16 }, { x: 580, y: world.groundY - 165, w: 210, h: 16 }, { x: 910, y: world.groundY - 105, w: 190, h: 16 }, { x: 1210, y: world.groundY - 175, w: 220, h: 16 }, { x: 1540, y: world.groundY - 115, w: 170, h: 16 } ],
@@ -2483,7 +2619,7 @@
           [ { x: 330, y: world.groundY - 110, w: 170, h: 16 }, { x: 610, y: world.groundY - 175, w: 190, h: 16 }, { x: 940, y: world.groundY - 140, w: 180, h: 16 }, { x: 1230, y: world.groundY - 195, w: 200, h: 16 }, { x: 1520, y: world.groundY - 150, w: 180, h: 16 } ]
         ];
         const layoutIdx = (st.theme && typeof st.theme.plat === 'number') ? st.theme.plat : (idx % platSet.length);
-        const shiftX = idx <= 1 ? 0 : (((idx * 37) % 60) - 30);
+        const shiftX = idx <= 2 ? 0 : (((idx * 37) % 60) - 30);
         world.platforms = platSet[layoutIdx].map(p => ({ x: p.x + shiftX, y: p.y, w: p.w, h: p.h }));
         if (!st.boss) {
           world.platforms.push({ x: 1975, y: world.groundY - 110, w: 175, h: 16 });
@@ -2690,11 +2826,48 @@
               projectiles.push({ fromPlayer: true, shape: 'chakra', x: px, y: py + k * 14, vx: player.facing * 560, vy: k * 50, r: 18, dmg: Math.round(baseAtk * 1.4), stagger: 14, color: ch.accent, life: 1.3 });
             }
           } else if (ch.type === 'staff') {
-            for (let k = 0; k < 3; k++) {
-              projectiles.push({ fromPlayer: true, shape: 'spell', x: px + k * player.facing * 28, y: py - 10 + k * 10, vx: player.facing * 520, vy: 0, r: 15, dmg: Math.round(baseAtk * 1.45), stagger: 14, color: ch.energy, life: 1.4 });
+            const riskRatio = Math.max(0, 1 - player.hp / player.maxHp);
+            const riskMult = ch.id === 'kalika' ? (1 + riskRatio * 0.55) : 1;
+            if (ch.id === 'kalika') {
+              const hpCost = player.hp > 1 ? Math.min(player.hp - 1, Math.max(4, Math.round(player.maxHp * 0.06))) : 0;
+              if (hpCost > 0) {
+                player.hp -= hpCost;
+                addFloatText(player.x + 16, player.y - 14, `-${hpCost} HP • FELLOW TRAVELER`, '#f43f5e');
+              }
+              const fx = player.x + player.w / 2 + player.facing * 88;
+              spawnShockwave(fx, py + 8, 155, '#c084fc', '#f43f5e', 0.44);
+              spawnParticles(fx, py + 8, '#c084fc', 24, 290);
+              spawnParticles(fx, py + 8, '#f43f5e', 16, 260);
+              hitTargets({ x: fx - 95, y: player.y - 26, w: 190, h: 120 }, Math.round(baseAtk * 1.95 * riskMult), 24, '#f43f5e', 1.65);
+              for (let k = -1; k <= 1; k++) {
+                projectiles.push({ fromPlayer: true, shape: 'spell', curseDoom: 4.0, curseRoot: 1.1, x: px + k * player.facing * 24, y: py - 8 + k * 12, vx: player.facing * 600, vy: k * 25, r: 16, dmg: Math.round(baseAtk * 1.35 * riskMult), stagger: 16, color: '#c084fc', life: 1.35 });
+              }
+            } else {
+              for (let k = 0; k < 3; k++) {
+                projectiles.push({ fromPlayer: true, shape: 'spell', x: px + k * player.facing * 28, y: py - 10 + k * 10, vx: player.facing * 520, vy: 0, r: 15, dmg: Math.round(baseAtk * 1.45), stagger: 14, color: ch.energy, life: 1.4 });
+              }
             }
           } else if (ch.type === 'sword') {
             projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py, vx: player.facing * 640, vy: 0, r: 24, dmg: Math.round(baseAtk * 2.2), stagger: 26, color: ch.energy, life: 1.1 });
+          } else if (ch.id === 'aiketzo') {
+            // Bharat Fury: Towering golden-ember guardian shockwave + cyclone + twin Agni waves
+            const cx = player.x + player.w / 2 + player.facing * 56;
+            const cy = player.y + player.h * 0.45;
+            spawnShockwave(cx, cy, 165, '#f97316', '#fde047', 0.48);
+            spawnShockwave(player.x + player.w / 2, cy, 115, '#dc2626', '#fbbf24', 0.38);
+            spawnParticles(cx, cy, '#f97316', 24, 310);
+            spawnParticles(cx, cy, '#fde047', 18, 280);
+            slashArcs.push({ x: cx, y: cy, facing: player.facing, r: 78, step: 2, color: '#f97316', life: 0.30, maxLife: 0.30 });
+            slashArcs.push({ x: cx, y: cy, facing: -player.facing, r: 68, step: 1, color: '#fde047', life: 0.28, maxLife: 0.28 });
+            enemies.forEach(e => {
+              if (Math.abs((e.x + e.w / 2) - cx) < 200) {
+                e.x += (cx - (e.x + e.w / 2)) * 0.38;
+                e.burnTimer = Math.max(e.burnTimer || 0, 3.2);
+              }
+            });
+            hitTargets({ x: cx - 105, y: cy - 82, w: 210, h: 164 }, Math.round(baseAtk * 1.75), 24, '#f97316', 1.7);
+            projectiles.push({ fromPlayer: true, shape: 'chakra', x: px, y: py - 10, vx: player.facing * 610, vy: -18, r: 20, dmg: Math.round(baseAtk * 1.35), stagger: 16, color: '#f97316', life: 1.1 });
+            projectiles.push({ fromPlayer: true, shape: 'wave', x: px, y: py + 6, vx: player.facing * 720, vy: 0, r: 20, dmg: Math.round(baseAtk * 1.35), stagger: 16, color: '#ef4444', life: 1.05 });
           } else {
             // Twin-Star Cataclysm: Cross Azure & Ember blades + vortex pull + dual shockwave
             const cx = player.x + player.w / 2 + player.facing * 52;
@@ -2747,29 +2920,40 @@
           return;
         }
 
-        // ---- STAFF (KALIKA): Spell Cast & Hands of Tartarus ----
+        // ---- STAFF (KALIKA): Spell Memorize & Hands of Tartarus ----
         if (ch.type === 'staff') {
-          player.atkTimer = type === 'heavy' ? 0.40 : 0.25;
+          const isKalika = ch.id === 'kalika';
+          const riskRatio = Math.max(0, 1 - player.hp / player.maxHp);
+          const riskMult = isKalika ? (1 + riskRatio * 0.55) : 1;
+          player.atkTimer = type === 'heavy' ? 0.42 : 0.25;
           player.atkDuration = player.atkTimer; player.atkType = type;
           AudioSys.plasma();
           if (type === 'heavy') {
-            const cx = player.x + player.w / 2 + player.facing * 85;
-            spawnParticles(cx, world.groundY - 24, '#c084fc', 20, 220);
-            projectiles.push({ fromPlayer: true, shape: 'claw', x: cx, y: world.groundY - 30, vx: 0, vy: -90, r: 22, dmg: Math.round(baseAtk * 1.9), stagger: 22, color: '#a855f7', life: 0.45 });
-            hitTargets({ x: cx - 45, y: world.groundY - 75, w: 90, h: 75 }, Math.round(baseAtk * 1.6), 20, '#c084fc', 1.45);
+            if (isKalika && player.hp > Math.round(player.maxHp * 0.14)) {
+              const hpCost = Math.min(player.hp - 1, 7);
+              if (hpCost > 0) player.hp -= hpCost;
+            }
+            const cx = player.x + player.w / 2 + player.facing * 92;
+            spawnShockwave(cx, world.groundY - 26, 95, '#a855f7', '#c084fc', 0.34);
+            spawnParticles(cx, world.groundY - 24, '#c084fc', 24, 240);
+            projectiles.push({ fromPlayer: true, shape: 'claw', curseRoot: isKalika ? 1.6 : 0, x: cx - player.facing * 18, y: world.groundY - 30, vx: player.facing * 45, vy: -95, r: 24, dmg: Math.round(baseAtk * 1.25 * riskMult), stagger: 20, color: '#a855f7', life: 0.45 });
+            projectiles.push({ fromPlayer: true, shape: 'claw', curseRoot: isKalika ? 1.6 : 0, x: cx + player.facing * 18, y: world.groundY - 30, vx: player.facing * 45, vy: -105, r: 24, dmg: Math.round(baseAtk * 1.25 * riskMult), stagger: 20, color: '#c084fc', life: 0.45 });
+            hitTargets({ x: cx - 64, y: world.groundY - 90, w: 128, h: 90 }, Math.round(baseAtk * 1.7 * riskMult), 22, '#a855f7', 1.5);
           } else {
-            projectiles.push({ fromPlayer: true, shape: 'spell', x: px, y: py, vx: player.facing * 560, vy: 0, r: 12, dmg: Math.round(baseAtk * 1.1), stagger: 9, color: ch.energy, life: 1.2 });
+            spawnParticles(px, py, ch.energy, 6, 130);
+            projectiles.push({ fromPlayer: true, shape: 'spell', x: px, y: py, vx: player.facing * 610, vy: 0, r: 12, dmg: Math.round(baseAtk * 1.15 * riskMult), stagger: 10, color: ch.energy, life: 1.25 });
           }
           return;
         }
 
-        // ---- SWORD & DUAL BLADES: Azure Cut (Light) & Ember Reaver (Heavy) ----
+        // ---- SWORD & DUAL BLADES: Agni Slash / Vayu Chain / Azure Cut / Ember Reaver ----
         const isAruvex = ch.id === 'aruvex';
+        const isAiketzo = ch.id === 'aiketzo';
         if (isAruvex) {
           player.adaptStacks = Math.min(5, (player.adaptStacks || 0) + 1);
           player.adaptTimer = 4.0;
         }
-        const speedMult = isAruvex ? Math.max(0.76, 1 - (player.adaptStacks || 0) * 0.04) : 1;
+        const speedMult = isAruvex ? Math.max(0.76, 1 - (player.adaptStacks || 0) * 0.04) : (isAiketzo ? 0.88 : 1);
         const dur = (type === 'heavy' ? 0.34 : 0.21) * speedMult;
         player.atkTimer = dur;
         player.atkDuration = dur;
@@ -2778,28 +2962,43 @@
         const isSword = ch.type === 'sword';
         player.vx = player.facing * (type === 'heavy' ? 300 : (player.comboStep === 2 ? 245 : 155));
         if (type === 'heavy') AudioSys.heavy(); else AudioSys.slash();
-        const reach = (type === 'heavy' ? 116 : (player.comboStep === 2 ? 102 : 84)) + (isSword ? 20 : 0);
+        const reach = (type === 'heavy' ? (isAiketzo ? 152 : 116) : (player.comboStep === 2 ? 108 : 88)) + (isSword ? 20 : 0);
         const dmg = type === 'heavy' ? Math.round(baseAtk * 1.9) : (player.comboStep === 2 ? Math.round(baseAtk * 1.35) : baseAtk);
         const arcCol = type === 'heavy' ? ch.accent : (player.comboStep === 1 ? ch.accent : ch.energy);
         const sx = player.x + player.w / 2 + player.facing * 24;
         const sy = player.y + player.h * 0.44;
         slashArcs.push({
           x: sx, y: sy, facing: player.facing,
-          r: (type === 'heavy' ? 60 : (player.comboStep === 2 ? 52 : 42)) + (isSword ? 10 : 0),
+          r: (type === 'heavy' ? (isAiketzo ? 74 : 60) : (player.comboStep === 2 ? 54 : 44)) + (isSword ? 10 : 0),
           step: type === 'heavy' ? 2 : player.comboStep,
           color: arcCol,
           life: 0.22, maxLife: 0.22
         });
         if (type === 'heavy') {
-          slashArcs.push({ x: sx + player.facing * 8, y: sy, facing: player.facing, r: 44, step: 1, color: '#fef08a', life: 0.18, maxLife: 0.18 });
+          slashArcs.push({ x: sx + player.facing * 8, y: sy, facing: player.facing, r: 46, step: 1, color: '#fef08a', life: 0.18, maxLife: 0.18 });
           spawnParticles(sx + player.facing * 22, sy, ch.accent, 14, 240);
+          if (isAiketzo) {
+            // Vayu Chain & Rising Cyclone whip pull
+            const chainCx = player.x + player.w / 2 + player.facing * 95;
+            enemies.forEach(e => {
+              if (Math.abs((e.x + e.w / 2) - chainCx) < 130) {
+                e.x += (sx - (e.x + e.w / 2)) * 0.35;
+                e.burnTimer = Math.max(e.burnTimer || 0, 2.4);
+              }
+            });
+            spawnShockwave(chainCx, sy, 85, '#f97316', '#fde047', 0.28);
+            projectiles.push({ fromPlayer: true, shape: 'chakra', x: px, y: py, vx: player.facing * 590, vy: 0, r: 15, dmg: Math.round(baseAtk * 0.9), stagger: 12, color: '#f97316', life: 0.52 });
+          }
         }
         hitTargets({ x: player.facing > 0 ? player.x + player.w - 6 : player.x + 6 - reach, y: player.y - 4, w: reach, h: player.h + 8 }, dmg, type === 'heavy' ? 22 : 11, arcCol, type === 'heavy' ? 1.45 : (player.comboStep === 2 ? 1.2 : 1.0));
       }
 
       function hitTargets(box, dmg, stag, color, shakeScale = 1) {
         let anyHit = false;
-        const isAruvex = CHARACTERS[selectedCharIdx].id === 'aruvex';
+        const chId = CHARACTERS[selectedCharIdx].id;
+        const isAruvex = chId === 'aruvex';
+        const isKalika = chId === 'kalika';
+        const isAiketzo = chId === 'aiketzo';
         const calcShake = (dealtDmg, mult = 1) => Math.min(20, Math.max(3.5, (3.2 + dealtDmg * 0.085) * shakeScale * mult));
         enemies.forEach(e => {
           if (rectsOverlap(box, e)) {
@@ -2815,12 +3014,23 @@
               e.armorBreak = Math.max(e.armorBreak || 0, 4.0);
               e.burnTimer = Math.max(e.burnTimer || 0, 2.4);
             }
+            if (isAiketzo && (color === '#dc2626' || color === '#f97316')) {
+              e.burnTimer = Math.max(e.burnTimer || 0, 2.5);
+            }
+            if (isKalika && color === '#a855f7') {
+              e.rootedTimer = Math.max(e.rootedTimer || 0, 1.5);
+              e.slowTimer = Math.max(e.slowTimer || 0, 3.0);
+              addFloatText(e.x + e.w / 2, e.y - 16, 'TARTARUS BIND!', '#c084fc');
+            } else if (isKalika && color === '#f43f5e') {
+              e.curseTimer = Math.max(e.curseTimer || 0, 4.0);
+              e.slowTimer = Math.max(e.slowTimer || 0, 2.5);
+            }
             const armorMult = (e.armorBreak || 0) > 0 ? 1.2 : 1;
-            const isCrit = isAruvex && Math.random() < 0.35;
-            if (isCrit) player.hasteTimer = Math.max(player.hasteTimer || 0, 1.8);
+            const isCrit = (isAruvex && Math.random() < 0.35) || (isKalika && Math.random() < 0.32) || (isAiketzo && Math.random() < 0.34);
+            if (isCrit && isAruvex) player.hasteTimer = Math.max(player.hasteTimer || 0, 1.8);
             const totalDmg = Math.round((dmg + bonus) * armorMult * (isCrit ? 1.35 : 1));
             e.hp -= totalDmg; e.hitFlash = 0.14;
-            e.vx = (player.mode === 'MECH_COMBAT' ? mech.facing : player.facing) * 195;
+            e.vx = (player.mode === 'MECH_COMBAT' ? mech.facing : player.facing) * (isKalika && color === '#a855f7' ? 60 : 195);
             AudioSys.hit();
             world.shake = Math.max(world.shake, calcShake(totalDmg));
             world.hitStop = Math.max(world.hitStop, Math.min(0.068, 0.024 + totalDmg * 0.00035));
@@ -2830,8 +3040,8 @@
         });
         if (boss && boss.hp > 0 && rectsOverlap(box, boss)) {
           anyHit = true;
-          const isCrit = isAruvex && Math.random() < 0.35;
-          if (isCrit) player.hasteTimer = Math.max(player.hasteTimer || 0, 1.8);
+          const isCrit = (isAruvex && Math.random() < 0.35) || (isKalika && Math.random() < 0.32);
+          if (isCrit && isAruvex) player.hasteTimer = Math.max(player.hasteTimer || 0, 1.8);
           if (isAruvex && color === '#f97316') boss.armorBreak = Math.max(boss.armorBreak || 0, 4.0);
           const armorMult = (boss.armorBreak || 0) > 0 ? 1.15 : 1;
           const finalDmg = Math.round(dmg * (boss.staggered > 0 ? 1.5 : 1) * armorMult * (isCrit ? 1.3 : 1));
@@ -3111,12 +3321,14 @@
           }
           if (justPressed.dash && player.dashCd <= 0) {
             aiBrain.record('dash');
-            const isAruvexDash = CHARACTERS[selectedCharIdx].id === 'aruvex';
+            const dashHero = CHARACTERS[selectedCharIdx].id;
+            const isFastDash = dashHero === 'aruvex' || dashHero === 'aiketzo';
             player.dashTimer = 0.15;
-            player.dashCd = isAruvexDash ? 0.34 : 0.45;
-            player.vx = player.facing * 720;
-            player.invuln = Math.max(player.invuln, isAruvexDash ? 0.24 : 0.18);
-            if (isAruvexDash) player.hasteTimer = Math.max(player.hasteTimer || 0, 1.8);
+            player.dashCd = isFastDash ? 0.34 : 0.45;
+            player.vx = player.facing * (dashHero === 'aiketzo' ? 760 : 720);
+            player.invuln = Math.max(player.invuln, isFastDash ? 0.24 : 0.18);
+            if (isFastDash) player.hasteTimer = Math.max(player.hasteTimer || 0, 1.8);
+            if (dashHero === 'aiketzo') spawnParticles(player.x + player.w / 2, player.y + player.h * 0.5, '#ef4444', 10, 220);
             AudioSys.dash();
           }
           if (justPressed.jump && player.jumpsLeft > 0) {
@@ -3188,7 +3400,18 @@
           e.atkAnim = Math.max(0, (e.atkAnim || 0) - dt);
           e.riftMarked = Math.max(0, (e.riftMarked || 0) - dt);
           e.slowTimer = Math.max(0, (e.slowTimer || 0) - dt);
+          e.rootedTimer = Math.max(0, (e.rootedTimer || 0) - dt);
           e.armorBreak = Math.max(0, (e.armorBreak || 0) - dt);
+          if ((e.curseTimer || 0) > 0) {
+            const prevTickC = Math.floor(e.curseTimer * 2);
+            e.curseTimer = Math.max(0, e.curseTimer - dt);
+            if (Math.floor(e.curseTimer * 2) < prevTickC && e.hp > 0) {
+              const cDmg = 10 + Math.floor(rpg.level * 1.1);
+              e.hp -= cDmg;
+              spawnParticles(e.x + e.w / 2, e.y + e.h * 0.4, '#c084fc', 4, 100);
+              addFloatText(e.x + e.w / 2, e.y - 8, `-${cDmg} DOOM`, '#c084fc');
+            }
+          }
           if ((e.burnTimer || 0) > 0) {
             const prevTick = Math.floor(e.burnTimer * 2);
             e.burnTimer = Math.max(0, e.burnTimer - dt);
@@ -3214,7 +3437,9 @@
           const flankOffset = (i % 2 === 0 ? 1 : -1) * 48;
           const dx = (predX + flankOffset) - eCx;
           const absDist = Math.abs(targetX - eCx);
-          if (aiBrain.spamCount >= 3 && absDist < 110 && e.evadeCd <= 0) {
+          if ((e.rootedTimer || 0) > 0) {
+            e.vx *= 0.25;
+          } else if (aiBrain.spamCount >= 3 && absDist < 110 && e.evadeCd <= 0) {
             e.evadeCd = 2.2;
             e.vx = (targetX > e.x ? -1 : 1) * 340;
             addFloatText(eCx, e.y - 14, 'DODGE!', '#38bdf8');
@@ -3246,6 +3471,9 @@
             damagePlayer(e.dmg);
           }
           if (e.hp <= 0) {
+            if (CHARACTERS[selectedCharIdx].id === 'kalika') {
+              player.mp = Math.min(player.maxMp, player.mp + 12);
+            }
             if (e.kind === 'boar') {
               spawnShockwave(eCx, e.y + e.h / 2, 72, '#f97316', '#fde047', 0.28);
               spawnParticles(eCx, e.y + e.h / 2, '#f97316', 22, 240);
@@ -3588,6 +3816,8 @@
             enemies.forEach(e => {
               if (rectsOverlap(pBox, e)) {
                 e.hp -= p.dmg; e.hitFlash = 0.12;
+                if (p.curseRoot) { e.rootedTimer = Math.max(e.rootedTimer || 0, p.curseRoot); e.slowTimer = Math.max(e.slowTimer || 0, 2.5); }
+                if (p.curseDoom) { e.curseTimer = Math.max(e.curseTimer || 0, p.curseDoom); }
                 spawnParticles(p.x, p.y, p.color, 10);
                 addFloatText(e.x + e.w / 2, e.y, `-${p.dmg}`, p.color);
                 hit = true;
@@ -3597,7 +3827,16 @@
               boss.hp = Math.max(0, boss.hp - p.dmg); boss.hitFlash = 0.12; boss.stagger = Math.min(boss.maxStagger, boss.stagger + (p.stagger || 10));
               spawnParticles(p.x, p.y, p.color, 14); addFloatText(boss.x + boss.w / 2, boss.y + 15, `-${p.dmg}`, p.color); checkBossTransitions(); hit = true;
             }
-            if (hit) p.life = 0;
+            if (hit) {
+              player.riftCharge = Math.min(100, player.riftCharge + 8);
+              if (player.riftCharge >= 100 && player.ascendTimer <= 0) {
+                player.ascendTimer = 8.0; player.riftCharge = 0;
+                const ac = CHARACTERS[selectedCharIdx];
+                spawnShockwave(player.x + player.w / 2, player.y + player.h / 2, 110, ac.energy, ac.accent, 0.4);
+                addFloatText(player.x + 16, player.y - 24, ac.id === 'kalika' ? 'UNDERWORLD ASCENSION!' : 'ASCENSION!', ac.energy);
+              }
+              p.life = 0;
+            }
           } else if (rectsOverlap(pBox, targetBox)) { if (p.isTrap) damageTrap(p.dmg); else damagePlayer(p.dmg); spawnParticles(p.x, p.y, p.color, 10); p.life = 0; }
           if (p.life <= 0) projectiles.splice(i, 1);
         }
@@ -4053,6 +4292,195 @@
           im.onload = () => processAruvexSheet(k, im);
           im.src = ARUVEX_SHEETS[k];
         });
+      }
+
+      // ==================== KALIKA SPRITE SHEET LOADER & EXTRACTOR ====================
+      const KALIKA_SHEET = 'assets/aistudio/1796320398557_4502f0a7.png';
+      const kalikaFrames = { idle: null, walk: null, run: null, attack: null };
+      const kalikaLoaded = { idle: false, walk: false, run: false, attack: false };
+
+      const KALIKA_ROW_SPECS = {
+        idle:   { y0: 10,  y1: 196, cuts: [95, 284, 492, 697, 905, 1097, 1304], headXs: [190, 397, 603, 810, 1015, 1220] },
+        walk:   { y0: 206, y1: 388, cuts: [95, 281, 443, 651, 904, 1116, 1319], headXs: [191, 401, 610, 815, 1026, 1231] },
+        run:    { y0: 398, y1: 576, cuts: [80, 299, 501, 677, 893, 1115, 1300], headXs: [192, 413, 621, 819, 1028, 1238] },
+        attack: { y0: 580, y1: 765, cuts: [90, 289, 456, 712, 930, 1125, 1327], headXs: [189, 392, 600, 791, 1028, 1236] }
+      };
+
+      function processKalikaSheet(img) {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return;
+          const sc = document.createElement('canvas');
+          sc.width = w; sc.height = h;
+          const sctx = sc.getContext('2d');
+          sctx.drawImage(img, 0, 0);
+          const imgData = sctx.getImageData(0, 0, w, h);
+          const px = imgData.data;
+          const bgR = px[(5 * w + 5) * 4];
+          const bgG = px[(5 * w + 5) * 4 + 1];
+          const bgB = px[(5 * w + 5) * 4 + 2];
+
+          const total = w * h;
+          const bgMask = new Uint8Array(total);
+          const queue = new Int32Array(total);
+          let qh = 0, qt = 0;
+
+          const isBg = (idx) => {
+            const p = idx << 2;
+            const r = px[p], g = px[p + 1], b = px[p + 2];
+            return Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB) <= 22 && r >= 10 && g >= 10 && b >= 10;
+          };
+          const pushBg = (x, y) => {
+            if (x < 0 || x >= w || y < 0 || y >= h) return;
+            const idx = y * w + x;
+            if (!bgMask[idx] && isBg(idx)) {
+              bgMask[idx] = 1;
+              queue[qt++] = idx;
+            }
+          };
+
+          for (let x = 0; x < w; x++) { pushBg(x, 0); pushBg(x, h - 1); }
+          for (let y = 0; y < h; y++) { pushBg(0, y); pushBg(w - 1, y); pushBg(84, y); }
+          while (qh < qt) {
+            const cur = queue[qh++];
+            const cx = cur % w, cy = (cur - cx) / w;
+            if (cx > 0) pushBg(cx - 1, cy);
+            if (cx + 1 < w) pushBg(cx + 1, cy);
+            if (cy > 0) pushBg(cx, cy - 1);
+            if (cy + 1 < h) pushBg(cx, cy + 1);
+          }
+
+          // Clear enclosed background pockets inside cloak, legs, and Niryana Danda ring
+          const seenP = new Uint8Array(total);
+          const pQueue = new Int32Array(4096);
+          const pList = new Int32Array(4096);
+          const isStrictBg = (idx) => {
+            const p = idx << 2;
+            const r = px[p], g = px[p + 1], b = px[p + 2];
+            return Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB) <= 10 && r >= 12 && b >= r - 2;
+          };
+          for (let y = 8; y < h - 4; y++) {
+            for (let x = 80; x < w - 10; x++) {
+              const startIdx = y * w + x;
+              if (bgMask[startIdx] || seenP[startIdx] || !isStrictBg(startIdx)) continue;
+              let ph = 0, pt = 0, pc = 0;
+              seenP[startIdx] = 1;
+              pQueue[pt++] = startIdx;
+              while (ph < pt && pt < 4090) {
+                const c = pQueue[ph++];
+                pList[pc++] = c;
+                const cx = c % w;
+                const nb = [c - 1, c + 1, c - w, c + w];
+                for (let k = 0; k < 4; k++) {
+                  const ni = nb[k];
+                  if (ni < 0 || ni >= total) continue;
+                  if (k === 0 && cx <= 80) continue;
+                  if (k === 1 && cx >= w - 1) continue;
+                  if (!bgMask[ni] && !seenP[ni] && isStrictBg(ni)) {
+                    seenP[ni] = 1;
+                    pQueue[pt++] = ni;
+                  }
+                }
+              }
+              if (pc >= 40) {
+                for (let k = 0; k < pc; k++) bgMask[pList[k]] = 1;
+              }
+            }
+          }
+
+          for (let idx = 0; idx < total; idx++) {
+            const p = idx << 2;
+            if (bgMask[idx]) {
+              px[p + 3] = 0;
+            } else {
+              const cx = idx % w, cy = (idx - cx) / w;
+              const adjBg = (cx > 0 && bgMask[idx - 1]) || (cx + 1 < w && bgMask[idx + 1]) ||
+                            (cy > 0 && bgMask[idx - w]) || (cy + 1 < h && bgMask[idx + w]);
+              if (adjBg) {
+                const dist = Math.abs(px[p] - bgR) + Math.abs(px[p + 1] - bgG) + Math.abs(px[p + 2] - bgB);
+                if (dist <= 30) {
+                  px[p + 3] = Math.min(255, Math.max(0, Math.round((dist - 12) * 14)));
+                }
+              }
+            }
+          }
+          sctx.putImageData(imgData, 0, 0);
+
+          Object.keys(KALIKA_ROW_SPECS).forEach((key) => {
+            const spec = KALIKA_ROW_SPECS[key];
+            const chH = spec.y1 - spec.y0;
+            const frames = [];
+            for (let cIdx = 0; cIdx < 6; cIdx++) {
+              const xL = spec.cuts[cIdx];
+              const xR = spec.cuts[cIdx + 1];
+              const cw = xR - xL;
+              const fc = document.createElement('canvas');
+              fc.width = cw; fc.height = chH;
+              const fctx = fc.getContext('2d');
+              fctx.drawImage(sc, xL, spec.y0, cw, chH, 0, 0, cw, chH);
+
+              const fData = fctx.getImageData(0, 0, cw, chH);
+              const fp = fData.data;
+              const cTotal = cw * chH;
+              const cSeen = new Uint8Array(cTotal);
+              const cQ = new Int32Array(cTotal);
+              const comps = [];
+              for (let i = 0; i < cTotal; i++) {
+                if (cSeen[i] || fp[(i << 2) + 3] === 0) continue;
+                let qh2 = 0, qt2 = 0, minX = cw, maxX = -1;
+                cSeen[i] = 1; cQ[qt2++] = i;
+                while (qh2 < qt2) {
+                  const cur = cQ[qh2++];
+                  const lx = cur % cw, ly = (cur - lx) / cw;
+                  if (lx < minX) minX = lx;
+                  if (lx > maxX) maxX = lx;
+                  if (lx > 0 && !cSeen[cur - 1] && fp[((cur - 1) << 2) + 3] > 0) { cSeen[cur - 1] = 1; cQ[qt2++] = cur - 1; }
+                  if (lx + 1 < cw && !cSeen[cur + 1] && fp[((cur + 1) << 2) + 3] > 0) { cSeen[cur + 1] = 1; cQ[qt2++] = cur + 1; }
+                  if (ly > 0 && !cSeen[cur - cw] && fp[((cur - cw) << 2) + 3] > 0) { cSeen[cur - cw] = 1; cQ[qt2++] = cur - cw; }
+                  if (ly + 1 < chH && !cSeen[cur + cw] && fp[((cur + cw) << 2) + 3] > 0) { cSeen[cur + cw] = 1; cQ[qt2++] = cur + cw; }
+                }
+                comps.push({ size: qt2, minX, maxX, pixels: cQ.slice(0, qt2) });
+              }
+              comps.sort((a, b) => b.size - a.size);
+              for (let k = 1; k < comps.length; k++) {
+                const cp = comps[k];
+                if (cp.size < 180 && (cp.minX <= 6 || cp.maxX >= cw - 7)) {
+                  for (let m = 0; m < cp.pixels.length; m++) fp[(cp.pixels[m] << 2) + 3] = 0;
+                }
+              }
+
+              let footY = chH - 10;
+              let maxY = 0;
+              for (let ly = 0; ly < chH; ly++) {
+                let rowSolid = 0;
+                for (let lx = 0; lx < cw; lx++) {
+                  if (fp[((ly * cw + lx) << 2) + 3] > 36) rowSolid++;
+                }
+                if (rowSolid >= 4 && ly > maxY) maxY = ly;
+              }
+              fctx.putImageData(fData, 0, 0);
+              if (maxY > 20) footY = maxY;
+              frames.push({
+                canvas: fc,
+                w: cw,
+                h: chH,
+                anchorX: spec.headXs[cIdx] - xL,
+                footY
+              });
+            }
+            kalikaFrames[key] = frames;
+            kalikaLoaded[key] = true;
+          });
+        } catch (_e) {
+          kalikaLoaded.idle = false;
+        }
+      }
+
+      if (typeof Image !== 'undefined') {
+        const kalImg = new Image();
+        kalImg.onload = () => processKalikaSheet(kalImg);
+        kalImg.src = KALIKA_SHEET;
       }
 
       // ==================== AGNIVRAKA SPRITE SHEETS LOADER & EXTRACTOR ====================
@@ -4828,6 +5256,150 @@
         ruinsImg.src = ANCIENT_RUINS_SHEET;
       }
 
+      // ==================== MAP 03: FOREST OF GIANTS TILESET & PROPS LOADER ====================
+      const FOREST_GIANTS_VISTA = 'assets/aistudio/forest_giants_vista.jpg';
+      const FOREST_GIANTS_ASSETS = 'assets/aistudio/forest_giants_assets.jpg';
+      const forestGiantsAssets = {
+        vista: null,
+        platforms: [],
+        props: {},
+        tiles: {}
+      };
+      let forestGiantsLoaded = false;
+
+      function processForestGiantsAssets(img) {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return;
+          const sc = document.createElement('canvas');
+          sc.width = w; sc.height = h;
+          const sctx = sc.getContext('2d');
+          sctx.drawImage(img, 0, 0);
+
+          const cropRaw = (x, y, cw, ch) => {
+            const c = document.createElement('canvas');
+            c.width = cw; c.height = ch;
+            c.getContext('2d').drawImage(sc, x, y, cw, ch, 0, 0, cw, ch);
+            return c;
+          };
+
+          const cropKeyed = (x, y, cw, ch, opts = {}) => {
+            const c = cropRaw(x, y, cw, ch);
+            const cctx = c.getContext('2d');
+            const id = cctx.getImageData(0, 0, cw, ch);
+            const px = id.data;
+            const total = cw * ch;
+            const bgMask = new Uint8Array(total);
+            const queue = new Int32Array(total);
+            let qh = 0, qt = 0;
+
+            const isBg = (idx) => {
+              const p = idx << 2;
+              const r = px[p], g = px[p + 1], b = px[p + 2];
+              const dist = Math.abs(r - 29) + Math.abs(g - 35) + Math.abs(b - 42);
+              return dist <= 28 && r >= 16 && b >= r + 3 && Math.max(r, g, b) - Math.min(r, g, b) <= 22;
+            };
+            const pushBg = (lx, ly) => {
+              if (lx < 0 || lx >= cw || ly < 0 || ly >= ch) return;
+              const idx = ly * cw + lx;
+              if (!bgMask[idx] && isBg(idx)) { bgMask[idx] = 1; queue[qt++] = idx; }
+            };
+            for (let lx = 0; lx < cw; lx++) { pushBg(lx, 0); pushBg(lx, ch - 1); }
+            for (let ly = 0; ly < ch; ly++) { pushBg(0, ly); pushBg(cw - 1, ly); }
+            while (qh < qt) {
+              const cur = queue[qh++], lx = cur % cw, ly = (cur - lx) / cw;
+              if (lx > 0) pushBg(lx - 1, ly);
+              if (lx + 1 < cw) pushBg(lx + 1, ly);
+              if (ly > 0) pushBg(lx, ly - 1);
+              if (ly + 1 < ch) pushBg(lx, ly + 1);
+            }
+
+            const seenP = new Uint8Array(total);
+            const pQueue = new Int32Array(total);
+            const pList = new Int32Array(total);
+            const isStrict = (idx) => {
+              const p = idx << 2;
+              const r = px[p], g = px[p + 1], b = px[p + 2];
+              return Math.abs(r - 29) + Math.abs(g - 35) + Math.abs(b - 42) <= 20 && b >= r + 4;
+            };
+            for (let idx = 0; idx < total; idx++) {
+              if (bgMask[idx] || seenP[idx] || !isStrict(idx)) continue;
+              let ph = 0, pt = 0, pc = 0;
+              seenP[idx] = 1; pQueue[pt++] = idx;
+              while (ph < pt) {
+                const cur = pQueue[ph++]; pList[pc++] = cur;
+                const lx = cur % cw, ly = (cur - lx) / cw;
+                if (lx > 0 && !bgMask[cur - 1] && !seenP[cur - 1] && isStrict(cur - 1)) { seenP[cur - 1] = 1; pQueue[pt++] = cur - 1; }
+                if (lx + 1 < cw && !bgMask[cur + 1] && !seenP[cur + 1] && isStrict(cur + 1)) { seenP[cur + 1] = 1; pQueue[pt++] = cur + 1; }
+                if (ly > 0 && !bgMask[cur - cw] && !seenP[cur - cw] && isStrict(cur - cw)) { seenP[cur - cw] = 1; pQueue[pt++] = cur - cw; }
+                if (ly + 1 < ch && !bgMask[cur + cw] && !seenP[cur + cw] && isStrict(cur + cw)) { seenP[cur + cw] = 1; pQueue[pt++] = cur + cw; }
+              }
+              if (pc >= (opts.minPocket || 28)) {
+                for (let k = 0; k < pc; k++) bgMask[pList[k]] = 1;
+              }
+            }
+
+            for (let idx = 0; idx < total; idx++) {
+              const p = idx << 2;
+              if (bgMask[idx]) {
+                px[p + 3] = 0;
+              } else {
+                const lx = idx % cw, ly = (idx - lx) / cw;
+                const adj = (lx > 0 && bgMask[idx - 1]) || (lx + 1 < cw && bgMask[idx + 1]) ||
+                            (ly > 0 && bgMask[idx - cw]) || (ly + 1 < ch && bgMask[idx + cw]);
+                if (adj) {
+                  const dist = Math.abs(px[p] - 29) + Math.abs(px[p + 1] - 35) + Math.abs(px[p + 2] - 42);
+                  if (dist <= 40) px[p + 3] = Math.min(255, Math.max(0, Math.round((dist - 12) * 9)));
+                }
+              }
+            }
+
+            let ledgeY = 4;
+            if (opts.findLedge) {
+              for (let ly = 0; ly < ch; ly++) {
+                let rowSolid = 0;
+                for (let lx = 0; lx < cw; lx++) if (px[((ly * cw + lx) << 2) + 3] > 140) rowSolid++;
+                if (rowSolid > cw * 0.35) { ledgeY = ly; break; }
+              }
+            }
+            cctx.putImageData(id, 0, 0);
+            return opts.findLedge ? { canvas: c, w: cw, h: ch, ledgeY } : c;
+          };
+
+          forestGiantsAssets.platforms = [
+            cropKeyed(34, 43, 448, 209, { findLedge: true, minPocket: 18 }),
+            cropKeyed(516, 64, 278, 161, { findLedge: true, minPocket: 18 }),
+            cropKeyed(823, 75, 270, 127, { findLedge: true, minPocket: 18 }),
+            cropKeyed(1125, 74, 216, 96, { findLedge: true, minPocket: 18 })
+          ];
+          forestGiantsAssets.props = {
+            treeArch:      cropKeyed(33, 260, 393, 303, { minPocket: 20 }),
+            runePillar:    cropKeyed(462, 313, 103, 220),
+            glowMushrooms: cropKeyed(606, 332, 202, 196, { minPocket: 16 }),
+            lanternPost:   cropKeyed(834, 301, 156, 225, { minPocket: 18 }),
+            fernA:         cropKeyed(983, 310, 199, 164, { minPocket: 14 }),
+            fernB:         cropKeyed(1187, 328, 160, 135, { minPocket: 14 })
+          };
+          forestGiantsAssets.tiles = {
+            terrainStrip: cropKeyed(40, 612, 1018, 114, { findLedge: true, minPocket: 18 }),
+            soilTile:     cropRaw(1108, 506, 218, 220)
+          };
+          forestGiantsLoaded = true;
+        } catch (_e) {
+          forestGiantsLoaded = false;
+        }
+      }
+
+      if (typeof Image !== 'undefined') {
+        const fgVistaImg = new Image();
+        fgVistaImg.onload = () => { forestGiantsAssets.vista = fgVistaImg; };
+        fgVistaImg.src = FOREST_GIANTS_VISTA;
+        const fgSheetImg = new Image();
+        fgSheetImg.onload = () => processForestGiantsAssets(fgSheetImg);
+        fgSheetImg.src = FOREST_GIANTS_ASSETS;
+      }
+
       function drawHeroSprite(c, cx, cy, scale, facing, ch, moving, atk, ghost, opts = {}) {
         const t = performance.now() * 0.001;
         const dashing = !!opts.dashing;
@@ -4887,6 +5459,230 @@
             const s = 0.38;
             c.drawImage(fr.canvas, -fr.anchorX * s, 31 - fr.footY * s, fr.w * s, fr.h * s);
           }
+          c.restore();
+          return;
+        }
+
+        if (ch.id === 'kalika' && kalikaLoaded.idle && kalikaFrames.idle && !ghost) {
+          c.save();
+          c.translate(cx, cy);
+          c.scale(facing * scale, scale);
+
+          if (ascended) {
+            c.save();
+            const aGrad = c.createRadialGradient(0, -4, 4, 0, -4, 48);
+            aGrad.addColorStop(0, 'rgba(192, 132, 252, 0.38)');
+            aGrad.addColorStop(0.55, 'rgba(244, 63, 94, 0.22)');
+            aGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            c.fillStyle = aGrad;
+            c.beginPath(); c.arc(0, -4, 48 + Math.sin(t * 14) * 4, 0, Math.PI * 2); c.fill();
+            c.restore();
+          }
+          if (dashing) {
+            c.save();
+            c.strokeStyle = ch.energy;
+            c.lineWidth = 2.5;
+            c.globalAlpha = 0.78;
+            for (let k = -2; k <= 2; k++) {
+              c.beginPath();
+              c.moveTo(-10 - Math.abs(k) * 6, k * 9 - 4);
+              c.lineTo(-54 - Math.abs(k) * 12, k * 10 - 4);
+              c.stroke();
+            }
+            c.restore();
+          }
+
+          let fr = null;
+          if (atk && kalikaLoaded.attack && kalikaFrames.attack) {
+            let col = 0;
+            if (atkType === 'heavy') col = [0, 1, 2, 3, 4, 5][Math.min(5, Math.floor(atkP * 6))];
+            else if (atkType === 'skill') col = [1, 2, 3, 4, 5, 2][Math.min(5, Math.floor(atkP * 6))];
+            else col = [0, 1, 2, 4, 5][Math.min(4, Math.floor(atkP * 5))];
+            fr = kalikaFrames.attack[col];
+          } else if (dashing && kalikaLoaded.run && kalikaFrames.run) {
+            fr = kalikaFrames.run[Math.floor(t * 16) % kalikaFrames.run.length];
+          } else if (airborne && kalikaLoaded.run && kalikaFrames.run) {
+            fr = kalikaFrames.run[2];
+          } else if (moving && kalikaLoaded.walk && kalikaFrames.walk) {
+            fr = kalikaFrames.walk[Math.floor(t * 11) % kalikaFrames.walk.length];
+          } else {
+            fr = kalikaFrames.idle[Math.floor(t * 7) % kalikaFrames.idle.length];
+          }
+
+          if (fr) {
+            const s = 0.39;
+            c.drawImage(fr.canvas, -fr.anchorX * s, 31 - fr.footY * s, fr.w * s, fr.h * s);
+          }
+          c.restore();
+          return;
+        }
+
+        if (ch.id === 'aiketzo' && !ghost) {
+          const stride = dashing ? 15 : (moving ? Math.sin(t * 17) * 11 : 0);
+          const bob = dashing ? 4 : (airborne ? -2 : (moving ? Math.abs(Math.cos(t * 17)) * 2.8 : Math.sin(t * 4.2) * 1.1));
+          const crouch = (!moving && !dashing && !airborne) ? 2.5 : (dashing ? 3.5 : 0);
+          c.save();
+          c.translate(cx, cy + bob + crouch);
+          c.scale(facing * scale, scale);
+          if (dashing) c.transform(1, 0, -0.18, 1, 0, 0);
+
+          // Bharat Fury golden-ember guardian aura
+          if (ascended || (atk && atkType === 'skill')) {
+            c.save();
+            const fGrad = c.createRadialGradient(-2, -6, 6, -2, -6, 52);
+            fGrad.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
+            fGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.26)');
+            fGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            c.fillStyle = fGrad;
+            c.beginPath(); c.arc(-2, -6, 52 + Math.sin(t * 15) * 4, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = 'rgba(251, 191, 36, 0.52)';
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.arc(-8, -14, 34, -2.5, 0.4);
+            c.stroke();
+            c.restore();
+          }
+
+          // Flowing Crimson Hunter Scarf & Bharat Banner Tails
+          const sLen = dashing ? 56 : (moving ? 48 : 42);
+          const wv1 = Math.sin(t * (moving || dashing ? 19 : 6.5)) * (moving ? 5.5 : 3.5);
+          const wv2 = Math.cos(t * (moving || dashing ? 17 : 5.5) + 0.9) * (moving ? 7.5 : 4.5);
+          c.save();
+          const scG = c.createLinearGradient(-4, -18, -sLen, 8);
+          scG.addColorStop(0, '#dc2626'); scG.addColorStop(0.7, '#991b1b'); scG.addColorStop(1, '#450a0a');
+          c.fillStyle = scG; c.strokeStyle = '#1c0505'; c.lineWidth = 1.3;
+          c.beginPath();
+          c.moveTo(-3, -17);
+          c.bezierCurveTo(-sLen * 0.42, -24 + wv1, -sLen * 0.78, -16 + wv2, -sLen, -22 + wv2 * 1.15);
+          c.lineTo(-sLen * 0.88, -12 + wv2 * 0.8);
+          c.bezierCurveTo(-sLen * 0.56, -9 + wv1, -sLen * 0.28, -9, -6, -9);
+          c.closePath(); c.fill(); c.stroke();
+          // Secondary lower crimson-gold banner tail
+          c.beginPath();
+          c.moveTo(-4, -12);
+          c.bezierCurveTo(-sLen * 0.34, -10 - wv1 * 0.5, -sLen * 0.62, 3 + wv2 * 0.7, -sLen * 0.82, 8 + wv1);
+          c.bezierCurveTo(-sLen * 0.50, 9 + wv2 * 0.4, -sLen * 0.25, -1, -7, -4);
+          c.closePath(); c.fill(); c.stroke();
+          c.strokeStyle = '#f59e0b'; c.lineWidth = 1.0;
+          c.beginPath(); c.moveTo(-sLen * 0.65, -15 + wv2 * 0.85); c.lineTo(-sLen * 0.82, -16 + wv2); c.stroke();
+          c.restore();
+
+          // Hunter Legs (Baggy cream-white hakama trousers + dark armored greaves + strapped sandals)
+          const drawHakamaLeg = (hipX, footX, footY, isFront) => {
+            const kneeX = (hipX + footX) * 0.5 + (isFront ? 5 : -2);
+            const kneeY = (8 + footY) * 0.5 - 2;
+            // Upper baggy white hakama pant
+            c.fillStyle = isFront ? '#efe8d8' : '#d6cbb8';
+            c.strokeStyle = '#18181b'; c.lineWidth = 1.3;
+            c.beginPath();
+            c.moveTo(hipX - 4.5, 7);
+            c.quadraticCurveTo(kneeX + 5.5, kneeY - 2, kneeX + 2.5, kneeY + 3);
+            c.lineTo(kneeX - 4.5, kneeY + 2);
+            c.quadraticCurveTo(hipX - 6.5, 11, hipX - 4.5, 7);
+            c.closePath(); c.fill(); c.stroke();
+            // Dark shin greave + red/gold straps
+            c.strokeStyle = isFront ? '#1c1917' : '#0f0e0d';
+            c.lineWidth = 4.6; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(kneeX - 1, kneeY + 1); c.lineTo(footX, footY - 1); c.stroke();
+            c.strokeStyle = '#dc2626'; c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(kneeX - 2.5, kneeY + 2); c.lineTo(kneeX + 2, kneeY + 3); c.stroke();
+            // Sandals / Hunter Boots
+            c.fillStyle = '#292524'; c.strokeStyle = '#090d16'; c.lineWidth = 1;
+            c.beginPath(); c.roundRect(footX - 3.5, footY - 3, 9.5, 4.6, 1.6); c.fill(); c.stroke();
+            c.fillStyle = '#d6cbb8'; c.fillRect(footX + 2.5, footY - 2.5, 2.5, 2.2);
+          };
+          const idleWide = (moving || dashing || airborne) ? 0 : 5.5;
+          const bFootY = airborne ? 24 : 30 - crouch - Math.max(0, -stride) * 0.25;
+          const fFootY = airborne ? 21 : 30 - crouch - Math.max(0, stride) * 0.25;
+          drawHakamaLeg(-5, -8 - idleWide - stride, bFootY, false);
+
+          // Back Arm + Agni Blade (Crimson-orange fiery katana held angled back or sweeping)
+          let agniAng = moving ? 2.65 - Math.sin(t * 17) * 0.22 : (2.78 + Math.sin(t * 3.8) * 0.04);
+          if (atk) {
+            if (atkType === 'heavy') agniAng = 2.9 - atkP * 0.5;
+            else if (atkType === 'skill') agniAng = -1.9 + atkP * 3.8;
+            else agniAng = comboStep === 1 ? (2.5 - atkP * 3.8) : (-2.2 + atkP * 3.6);
+          }
+          c.save();
+          c.translate(-7, -7);
+          c.rotate(agniAng);
+          c.fillStyle = ch.skin; c.strokeStyle = '#090d16'; c.lineWidth = 1.1;
+          c.beginPath(); c.roundRect(-2, -2.5, 8.5, 5, 2); c.fill(); c.stroke();
+          c.fillStyle = '#1c1917';
+          c.beginPath(); c.roundRect(5.5, -2.7, 9, 5.4, 1.8); c.fill(); c.stroke();
+          c.fillStyle = '#f59e0b'; c.fillRect(12.5, -2.7, 2, 5.4);
+          c.translate(14.5, 0);
+          drawFlameEdgeSword(c, 36, '#b91c1c', '#f97316', '#fef08a', false);
+          c.restore();
+
+          drawHakamaLeg(5, 8 + idleWide + stride, fFootY, true);
+
+          // Hunter Torso (Black armor vest + cream chest wrap + ornate red-gold tabard + waist gourd)
+          c.fillStyle = '#18181b'; c.strokeStyle = '#090d16'; c.lineWidth = 1.4;
+          c.beginPath(); c.roundRect(-9.5, -15, 19, 23, 4); c.fill(); c.stroke();
+          // Cream inner vest X-fold + gold wheel emblem on waist tabard
+          c.fillStyle = '#e7dec8';
+          c.beginPath(); c.moveTo(-6, -13); c.lineTo(6, -13); c.lineTo(4, -2); c.lineTo(-4, -2); c.closePath(); c.fill();
+          c.fillStyle = '#dc2626';
+          c.beginPath(); c.roundRect(-10.5, -16.5, 21, 5.5, 2.5); c.fill(); c.stroke();
+          // Belt + Brass Gourd Flask + Red/Gold Front Apron Tabard
+          c.fillStyle = '#78350f'; c.fillRect(-9.5, 4, 19, 3.8);
+          c.fillStyle = '#b45309';
+          c.beginPath(); c.arc(-7.5, 7, 3.8, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#991b1b';
+          c.beginPath(); c.moveTo(-5, 7); c.lineTo(5, 7); c.lineTo(7, 19); c.lineTo(0, 16); c.lineTo(-7, 19); c.closePath();
+          c.fill(); c.stroke();
+          c.strokeStyle = '#f59e0b'; c.lineWidth = 1.1;
+          c.beginPath(); c.arc(0, 12.5, 2.5, 0, Math.PI * 2); c.stroke();
+
+          // Head: Skin + Black Hunter Mask + Sharp Ember Eyes + Fluffy Spiky White Hair
+          c.fillStyle = ch.skin; c.strokeStyle = '#090d16'; c.lineWidth = 1.3;
+          c.beginPath(); c.arc(0, -23.5, 8.8, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#18181b';
+          c.beginPath(); c.roundRect(-4.5, -22.5, 13, 7, 2); c.fill();
+          c.fillStyle = '#f97316'; c.shadowColor = '#f97316'; c.shadowBlur = 7;
+          c.fillRect(3, -25.8, 5.2, 2.4); c.shadowBlur = 0;
+          // Spiky silver-white anime hair + crimson bandana tie
+          c.fillStyle = '#f1f5f9'; c.strokeStyle = '#1e293b'; c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(-11, -24); c.lineTo(-16, -31); c.lineTo(-9, -30); c.lineTo(-10, -39);
+          c.lineTo(-3, -34); c.lineTo(2, -41); c.lineTo(6, -33); c.lineTo(14, -36);
+          c.lineTo(10, -28); c.lineTo(15, -24); c.lineTo(7, -25); c.lineTo(-2, -26);
+          c.closePath(); c.fill(); c.stroke();
+
+          // Front Arm + Vayu Chain (Twin Kunai & Fiery Chain Lasso)
+          let chainAng = moving ? 0.45 + Math.sin(t * 17) * 0.25 : 0.35;
+          if (atk) {
+            if (atkType === 'heavy') chainAng = -1.4 + atkP * 3.1;
+            else if (atkType === 'skill') chainAng = -2.2 + atkP * 4.4;
+            else chainAng = -0.9 + atkP * 1.9;
+          }
+          c.save();
+          c.translate(7, -6);
+          c.rotate(chainAng);
+          c.fillStyle = ch.skin; c.strokeStyle = '#090d16'; c.lineWidth = 1.1;
+          c.beginPath(); c.roundRect(-2, -2.4, 8, 4.8, 2); c.fill(); c.stroke();
+          c.fillStyle = '#1c1917';
+          c.beginPath(); c.roundRect(5, -2.5, 8.5, 5, 1.8); c.fill(); c.stroke();
+          c.fillStyle = '#f59e0b'; c.fillRect(11.5, -2.5, 1.8, 5);
+          c.translate(14, 0);
+          if (atk && (atkType === 'heavy' || atkType === 'skill')) {
+            // Sweeping fiery Vayu Chain arc + kunai tip
+            const sweepR = atkType === 'skill' ? 54 : 44;
+            c.strokeStyle = '#f97316'; c.shadowColor = '#ef4444'; c.shadowBlur = 12; c.lineWidth = 3;
+            c.beginPath(); c.arc(8, -2, sweepR, -1.7, 1.3); c.stroke();
+            c.strokeStyle = '#fde047'; c.lineWidth = 1.3;
+            c.beginPath(); c.arc(8, -2, sweepR - 2, -1.5, 1.1); c.stroke();
+            c.shadowBlur = 0;
+          } else {
+            // Coiled crimson-ember Vayu Chain + kunai in off-hand
+            c.strokeStyle = '#ea580c'; c.lineWidth = 1.8;
+            c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(8, 7, 12, 2); c.quadraticCurveTo(16, -5, 20, 1); c.stroke();
+            c.fillStyle = '#e2e8f0'; c.strokeStyle = '#dc2626'; c.lineWidth = 1.2;
+            c.beginPath(); c.moveTo(20, 1); c.lineTo(29, -2); c.lineTo(29, 4); c.closePath(); c.fill(); c.stroke();
+          }
+          c.restore();
+
           c.restore();
           return;
         }
@@ -5374,7 +6170,7 @@
       const ENV_WEATHER = [
         /* 00 Floating Sky City */   { seq: ['clear', 'fog'],          wind: -65,  lightning: 0.00, fogCol: 'rgba(186,230,253,0.16)' },
         /* 01 Ancient Ruins */       { seq: ['clear', 'fog'],          wind: -45,  lightning: 0.00, fogCol: 'rgba(220,224,180,0.15)' },
-        /* 02 Forest of Giants */    { seq: ['fog', 'rain', 'clear'],    wind: -75,  lightning: 0.20, fogCol: 'rgba(175,215,185,0.24)' },
+        /* 02 Forest of Giants */    { seq: ['clear', 'fog'],          wind: -35,  lightning: 0.00, fogCol: 'rgba(195,225,165,0.15)' },
         /* 03 Crystal Cavern */      { seq: ['fog', 'clear', 'rain'],    wind: -25,  lightning: 0.00, fogCol: 'rgba(165,215,245,0.22)' },
         /* 04 Volcano Core */        { seq: ['ash', 'clear', 'ash'],     wind: -45,  lightning: 0.00, fogCol: 'rgba(220,100,45,0.18)' },
         /* 05 Desert Wastes */       { seq: ['sand', 'clear', 'sand'],   wind: -175, lightning: 0.00, fogCol: 'rgba(217,160,90,0.22)' },
@@ -5976,6 +6772,51 @@
           c.beginPath(); c.arc(sunX, sunY, 105, 0, Math.PI * 2); c.fill();
           c.fillStyle = '#fde68a';
           c.beginPath(); c.arc(sunX, sunY, 44, 0, Math.PI * 2); c.fill();
+        } else if (type === 'forest_giants_vista') {
+          if (world.stageIdx === 2 && forestGiantsAssets.vista) {
+            const v = forestGiantsAssets.vista;
+            const groundScrY = (world.groundY - world.camY) * world.camZoom;
+            const dh = Math.max(groundScrY + 46, (W * 0.58));
+            const scale = dh / (v.naturalHeight || v.height || 768);
+            const dw = (v.naturalWidth || v.width || 1376) * scale;
+            const parallax = (world.camX * 0.14) % (dw * 2);
+            const baseY = groundScrY - dh * 0.88;
+
+            const topGrad = c.createLinearGradient(0, 0, 0, groundScrY + 30);
+            topGrad.addColorStop(0, '#122c19');
+            topGrad.addColorStop(0.55, '#3b6136');
+            topGrad.addColorStop(1, '#9ebe7b');
+            c.fillStyle = topGrad;
+            c.fillRect(0, 0, W, groundScrY + 40);
+
+            for (let tileIdx = -1; tileIdx <= Math.ceil(W / dw) + 2; tileIdx++) {
+              const xPos = tileIdx * dw - parallax;
+              if (xPos + dw < -10 || xPos > W + 10) continue;
+              c.save();
+              if (Math.abs(tileIdx) % 2 === 1) {
+                c.translate(xPos + dw, baseY);
+                c.scale(-1, 1);
+                c.drawImage(v, 0, 0, dw, dh);
+              } else {
+                c.drawImage(v, xPos, baseY, dw, dh);
+              }
+              c.restore();
+            }
+
+            // Sunlit golden-emerald forest mist veil so foreground fighters stand out cleanly
+            const haze = c.createLinearGradient(0, Math.max(0, baseY), 0, groundScrY + 20);
+            haze.addColorStop(0, 'rgba(220, 238, 180, 0.04)');
+            haze.addColorStop(0.65, 'rgba(195, 224, 162, 0.14)');
+            haze.addColorStop(1, 'rgba(175, 210, 145, 0.26)');
+            c.fillStyle = haze;
+            c.fillRect(0, 0, W, groundScrY + 20);
+            return;
+          }
+          c.fillStyle = 'rgba(4, 16, 10, 0.55)';
+          for (let i = 0; i < 6; i++) {
+            const cx = ((i * 220 - world.camX * 0.1) % (W + 240)) - 80;
+            c.beginPath(); c.arc(cx, 12, 95, 0, Math.PI * 2); c.fill();
+          }
         } else if (type === 'sun') {
           c.fillStyle = 'rgba(251, 191, 36, 0.18)';
           c.beginPath(); c.arc(sunX, sunY, 105, 0, Math.PI * 2); c.fill();
@@ -6144,6 +6985,23 @@
             c.save();
             c.globalAlpha = 0.46;
             c.drawImage(img, px, groundScrY - dh + 8, dw, dh);
+            c.restore();
+          }
+          return;
+        }
+        if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.props.runePillar) {
+          const shift = world.camX * 0.25;
+          const groundScrY = (world.groundY - world.camY) * world.camZoom;
+          const rp = forestGiantsAssets.props.runePillar;
+          const gm = forestGiantsAssets.props.glowMushrooms;
+          for (let i = 0; i < 4; i++) {
+            const px = ((i * 560 + 190 - shift) % (W + 560)) - 140;
+            const img = (i % 2 === 0 || !gm) ? rp : gm;
+            const sc = img === rp ? 0.65 : 0.42;
+            const dw = img.width * sc, dh = img.height * sc;
+            c.save();
+            c.globalAlpha = 0.42;
+            c.drawImage(img, px, groundScrY - dh + 6, dw, dh);
             c.restore();
           }
           return;
@@ -6342,6 +7200,39 @@
           }
           return;
         }
+        if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.props.treeArch) {
+          const pr = forestGiantsAssets.props;
+          // Non-overlapping woodland landmarks strictly clear of traps, fallingBlocks, pendulums & pillars
+          const placements = [
+            { img: pr.treeArch,      x: 52,   sc: 0.42 },
+            { img: pr.lanternPost,   x: 211,  sc: 0.32, glow: '#fbbf24' },
+            { img: pr.glowMushrooms, x: 1175, sc: 0.46, glow: '#2dd4bf' },
+            { img: pr.treeArch,      x: 1585, sc: 0.44 },
+            { img: pr.lanternPost,   x: 1708, sc: 0.42, glow: '#fbbf24' },
+            { img: pr.glowMushrooms, x: 1990, sc: 0.48, glow: '#2dd4bf' },
+            { img: pr.lanternPost,   x: 2318, sc: 0.56, glow: '#fbbf24' }
+          ];
+          placements.forEach((p) => {
+            if (!p.img) return;
+            const dw = p.img.width * p.sc, dh = p.img.height * p.sc;
+            c.save();
+            if (p.glow) {
+              c.shadowColor = p.glow;
+              c.shadowBlur = 14 + Math.sin(t * 2.8 + p.x) * 4;
+            }
+            c.drawImage(p.img, p.x - dw * 0.5, world.groundY - dh + 4, dw, dh);
+            c.restore();
+          });
+          if (pr.fernA) {
+            [118, 755, 1275, 1525, 2105, 2375].forEach((fx, idx) => {
+              const fern = (idx % 2 === 0 || !pr.fernB) ? pr.fernA : pr.fernB;
+              const sc = 0.44 + (idx % 2) * 0.06;
+              const fw = fern.width * sc, fh = fern.height * sc;
+              c.drawImage(fern, fx, world.groundY - fh + 6, fw, fh);
+            });
+          }
+          return;
+        }
 
         const prop = th ? th.propType : 'sky_beacon';
         for (let bx = 180; bx < world.width; bx += 360) {
@@ -6518,6 +7409,42 @@
           }
           return;
         }
+        if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.tiles.terrainStrip) {
+          const ts = forestGiantsAssets.tiles.terrainStrip;
+          const stTile = forestGiantsAssets.tiles.soilTile;
+          const subGrad = c.createLinearGradient(0, world.groundY, 0, world.groundY + 280);
+          subGrad.addColorStop(0, '#1e1912');
+          subGrad.addColorStop(0.6, '#100d09');
+          subGrad.addColorStop(1, '#060504');
+          c.fillStyle = subGrad;
+          c.fillRect(0, world.groundY, world.width, 400);
+
+          if (stTile) {
+            const tw = 112, thTile = 112;
+            for (let row = 0; row < 2; row++) {
+              const ry = world.groundY + 34 + row * thTile;
+              for (let bx = 0; bx < world.width; bx += tw) {
+                c.drawImage(stTile, bx, ry, tw + 1, thTile + 1);
+              }
+            }
+          }
+
+          const depthShade = c.createLinearGradient(0, world.groundY + 34, 0, world.groundY + 220);
+          depthShade.addColorStop(0, 'rgba(8, 10, 6, 0.14)');
+          depthShade.addColorStop(1, 'rgba(4, 5, 3, 0.90)');
+          c.fillStyle = depthShade;
+          c.fillRect(0, world.groundY + 34, world.width, 220);
+
+          // Seamless mossy forest grass-and-root terrain rim anchored to groundY
+          const scale = 0.56;
+          const sw = ts.w * scale;
+          const sh = ts.h * scale;
+          const sy = world.groundY - ts.ledgeY * scale - 2;
+          for (let bx = 0; bx < world.width; bx += sw - 2) {
+            c.drawImage(ts.canvas, bx, sy, sw, sh);
+          }
+          return;
+        }
 
         const fl = th ? th.floorType : 'marble';
         c.fillStyle = envRenderCache.floorGrad;
@@ -6606,8 +7533,8 @@
 
         drawStageFloor(ctx, st, th, t);
 
-        // Ground contact shadows for realistic depth on grassy stone bridge & ancient ruins floor; mirror reflection on polished maps
-        if ((world.stageIdx === 0 && skyCityLoaded) || (world.stageIdx === 1 && ancientRuinsLoaded)) {
+        // Ground contact shadows for realistic depth on grassy stone bridge, ancient ruins & forest floor; mirror reflection on polished maps
+        if ((world.stageIdx === 0 && skyCityLoaded) || (world.stageIdx === 1 && ancientRuinsLoaded) || (world.stageIdx === 2 && forestGiantsLoaded)) {
           ctx.save();
           const drawContact = (cx, yBottom, rx) => {
             const dist = Math.max(0, world.groundY - yBottom);
@@ -6669,6 +7596,18 @@
             ctx.shadowBlur = 10;
             ctx.drawImage(plat.canvas, dx, dy, dw, dh);
             ctx.restore();
+          } else if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.platforms.length) {
+            const plat = forestGiantsAssets.platforms[pIdx % forestGiantsAssets.platforms.length];
+            const sx = p.w / (plat.w * 0.88);
+            const dw = plat.w * sx;
+            const dh = plat.h * sx;
+            const dx = p.x - (dw - p.w) * 0.5;
+            const dy = p.y - plat.ledgeY * sx;
+            ctx.save();
+            ctx.shadowColor = 'rgba(8, 16, 10, 0.45)';
+            ctx.shadowBlur = 10;
+            ctx.drawImage(plat.canvas, dx, dy, dw, dh);
+            ctx.restore();
           } else {
             ctx.fillStyle = st.ground;
             ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -6695,6 +7634,9 @@
           } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.tiles.crumbleSlab) {
             const cs = ancientRuinsAssets.tiles.crumbleSlab;
             ctx.drawImage(cs, cp.x + jitter - 8, cp.y - 4, cp.w + 16, 46);
+          } else if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.platforms[3]) {
+            const log = forestGiantsAssets.platforms[3];
+            ctx.drawImage(log.canvas, cp.x + jitter - 8, cp.y - log.ledgeY * 0.42, cp.w + 16, 46);
           } else {
             ctx.fillStyle = cp.state === 'SHAKING' ? '#78350f' : '#475569';
             ctx.strokeStyle = cp.state === 'SHAKING' ? '#fbbf24' : '#94a3b8';
@@ -6715,6 +7657,9 @@
           } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.hieroWallA) {
             const hw = ancientRuinsAssets.walls.hieroWallA;
             ctx.drawImage(hw, clueTablet.x - 28, clueTablet.y - 14, 56, 68);
+          } else if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.props.runePillar) {
+            const rp = forestGiantsAssets.props.runePillar;
+            ctx.drawImage(rp, clueTablet.x - 24, clueTablet.y - 20, 48, 76);
           } else {
             ctx.fillStyle = '#1e293b';
             ctx.strokeStyle = '#94a3b8';
@@ -6749,6 +7694,9 @@
           } else if (world.stageIdx === 1 && ancientRuinsLoaded && ancientRuinsAssets.walls.colVineA) {
             const cv = ancientRuinsAssets.walls.colVineA;
             ctx.drawImage(cv, gp.x - 22, gp.y - 24, 44, 94);
+          } else if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.props.runePillar) {
+            const rp = forestGiantsAssets.props.runePillar;
+            ctx.drawImage(rp, gp.x - 24, gp.y - 26, 48, 96);
           } else {
             ctx.fillStyle = '#1e293b';
             ctx.strokeStyle = matched ? '#fbbf24' : '#64748b';
@@ -6809,6 +7757,19 @@
               ctx.lineWidth = 2;
               ctx.strokeRect(vaultGate.x + 6, vaultGate.y + 8, vaultGate.w - 12, visH - 10);
             }
+          } else if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.props.treeArch) {
+            const ta = forestGiantsAssets.props.treeArch;
+            ctx.drawImage(ta, vaultGate.x - 56, world.groundY - 142, 154, 146);
+            if (visH > 20) {
+              const beamGrad = ctx.createLinearGradient(vaultGate.x, vaultGate.y, vaultGate.x + vaultGate.w, vaultGate.y + visH);
+              beamGrad.addColorStop(0, 'rgba(74, 222, 128, 0.82)');
+              beamGrad.addColorStop(1, 'rgba(34, 197, 94, 0.42)');
+              ctx.fillStyle = beamGrad;
+              ctx.fillRect(vaultGate.x + 6, vaultGate.y + 8, vaultGate.w - 12, visH - 10);
+              ctx.strokeStyle = '#bbf7d0';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(vaultGate.x + 6, vaultGate.y + 8, vaultGate.w - 12, visH - 10);
+            }
           } else {
             ctx.fillStyle = '#334155';
             ctx.strokeStyle = vaultGate.open ? '#fbbf24' : '#94a3b8';
@@ -6845,6 +7806,12 @@
             ctx.shadowColor = runeSwitch.activated ? '#22d3ee' : '#fb923c';
             ctx.shadowBlur = runeSwitch.activated ? 18 : 8;
             ctx.drawImage(br, runeSwitch.x - 20, runeSwitch.y - 34, 40, 70);
+            ctx.shadowBlur = 0;
+          } else if (world.stageIdx === 2 && forestGiantsLoaded && forestGiantsAssets.props.glowMushrooms) {
+            const gm = forestGiantsAssets.props.glowMushrooms;
+            ctx.shadowColor = runeSwitch.activated ? '#22d3ee' : '#4ade80';
+            ctx.shadowBlur = runeSwitch.activated ? 18 : 10;
+            ctx.drawImage(gm, runeSwitch.x - 26, runeSwitch.y - 16, 52, 52);
             ctx.shadowBlur = 0;
           } else {
             ctx.fillStyle = runeSwitch.activated ? '#22d3ee' : '#f97316';
@@ -7158,11 +8125,27 @@
             }
           }
           ctx.restore();
-          // Rift Mark indicator on enemy
+          // Rift Mark & Underworld Curse / Tartarus Bind indicators
           if (e.riftMarked > 0) {
             ctx.save(); ctx.translate(e.x + e.w / 2, e.y - 22);
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8;
             ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(6, 0); ctx.lineTo(0, 6); ctx.lineTo(-6, 0); ctx.closePath(); ctx.stroke();
+            ctx.restore();
+          }
+          if ((e.rootedTimer || 0) > 0 || (e.curseTimer || 0) > 0) {
+            ctx.save();
+            ctx.strokeStyle = e.rootedTimer > 0 ? '#a855f7' : '#f43f5e';
+            ctx.lineWidth = 2.2;
+            ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.ellipse(e.x + e.w / 2, e.y + e.h - 4, e.w * 0.56, 7, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            if (e.rootedTimer > 0) {
+              ctx.beginPath();
+              ctx.moveTo(e.x + 6, e.y + e.h - 2); ctx.lineTo(e.x + e.w * 0.35, e.y + e.h * 0.45);
+              ctx.moveTo(e.x + e.w - 6, e.y + e.h - 2); ctx.lineTo(e.x + e.w * 0.65, e.y + e.h * 0.45);
+              ctx.stroke();
+            }
             ctx.restore();
           }
           ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(e.x, e.y - 12, e.w, 5);
@@ -7837,7 +8820,7 @@
             </div>
 
             <div class="gs-card">
-              <div class="gs-sec-head"><span>DUAL WEAPONS</span><span style="color:#fdba74">RIFT MAGIC</span></div>
+              <div class="gs-sec-head"><span>${s.weaponHeader || 'DUAL WEAPONS'}</span><span style="color:${ch.energy}">${s.affinityBadge || 'RIFT MAGIC'}</span></div>
               <div class="gs-two-col">
                 ${s.weapons.map(w => `
                   <div class="gs-skill-box ${w.ember ? 'ember' : ''}">
@@ -7867,7 +8850,7 @@
               <div class="gs-four-col">
                 ${s.passives.map(p => `
                   <div class="gs-skill-box">
-                    <div class="gs-skill-head"><span style="color:#7dd3fc">${p.name}</span></div>
+                    <div class="gs-skill-head"><span style="color:${ch.energy}">${p.name}</span></div>
                     <div class="gs-skill-desc">${p.desc}</div>
                   </div>
                 `).join('')}
@@ -7876,7 +8859,12 @@
                   <div class="gs-skill-desc">${s.ultimate.desc}</div>
                 </div>
               </div>
-            </div>`;
+            </div>
+            ${s.conceptArt ? `
+              <div class="gs-card gs-concept-card">
+                <div class="gs-sec-head"><span>OFFICIAL CONCEPT &amp; SKILL SHEET</span><span style="color:${ch.energy}">TAP ARTWORK TO ZOOM</span></div>
+                <img class="gs-concept-img" src="${s.conceptArt}" alt="${ch.name} Official Character Sheet" onclick="this.classList.toggle('expanded')">
+              </div>` : ''}`;
         } else {
           const maxStat = Math.max(ch.hp, ch.speed);
           const ratings = {
